@@ -20,6 +20,17 @@
     { emoji: '🕰️', name: '時間之塔', units: '正反器・漣波／同步計數器', note: '即將開放' },
   ];
 
+  // ---------- 道具卡 ----------
+  const CARDS = {
+    time: { icon: '⏳', name: '時間延長卡', desc: '本區時間 +30 秒' },
+    egg: { icon: '🥚', name: '備用彩蛋卡', desc: '多 1 顆彩蛋（共 4 顆）' },
+    shield: { icon: '🛡️', name: '護盾卡', desc: '第一次答錯或逾時不會失去彩蛋' },
+    hint: { icon: '🔍', name: '提示卡', desc: '可用 2 次：選擇題刪去 2 個錯誤選項；點選題標出 1 個正確位置' },
+  };
+  const MAX_CARDS = 3;
+  const PASS_RATE = 0.7; // 過關：撐到時間結束，且正確率 ≥ 70%（至少作答 minForTop 題）
+  let picked = -1; // 呼吸畫面中選擇攜帶的道具卡（持有清單的索引）
+
   // ---------- 狀態 ----------
   let S = null; // 本局狀態
   let tick = null;
@@ -48,6 +59,10 @@
         <span class="z-best">🔒 ${z.note}</span>
       </div>`).join('');
     $('#zones').innerHTML = open + locked;
+    const inv = loadCards();
+    $('#inv').innerHTML = inv.length
+      ? `🎴 持有道具卡（${inv.length}/${MAX_CARDS}）：${inv.map((id) => `<span class="chip">${CARDS[id].icon} ${CARDS[id].name}</span>`).join(' ')}　開始挑戰前可以選擇攜帶一張。`
+      : '🎴 目前沒有道具卡。過關（時間結束時仍有彩蛋，且正確率達 70%）就能挑一張！';
     document.querySelectorAll('button.zone').forEach((b) => b.addEventListener('click', () => startBreath(b.dataset.zone)));
   }
 
@@ -63,6 +78,7 @@
     $('#skip-breath').className = 'btn ghost';
     const z = Z[zoneId];
     $('#tips').innerHTML = `<h3>${z.emoji} ${z.name}・本區重點</h3><ol>${(z.tips || []).map((t) => `<li>${t}</li>`).join('')}</ol>`;
+    renderCardPick();
     el.classList.remove('in'); void el.offsetWidth;
     const step = () => {
       if (i >= 6) { // 呼吸完成：停在重點提要，等學生按「開始挑戰」
@@ -86,8 +102,21 @@
   function begin(zoneId) {
     clearTimeout(breathTimer);
     const z = Z[zoneId];
-    S = { zone: zoneId, time: CFG.time, hearts: CFG.hearts, score: 0, streak: 0, n: 0, correct: 0,
-      bySkill: {}, wrong: [], q: null, lastKind: -1, patience: CFG.patience, paused: false, started: Date.now() };
+    S = { zone: zoneId, time: CFG.time, maxTime: CFG.time, hearts: CFG.hearts, maxHearts: CFG.hearts, score: 0, streak: 0, n: 0, correct: 0,
+      bySkill: {}, wrong: [], q: null, lastKind: -1, patience: CFG.patience, paused: false, started: Date.now(),
+      card: null, shield: false, hints: 0 };
+    // 使用攜帶的道具卡（開始後即消耗）
+    const inv = loadCards();
+    if (picked >= 0 && inv[picked]) {
+      const id = inv.splice(picked, 1)[0];
+      saveCards(inv);
+      S.card = id;
+      if (id === 'time') S.time = S.maxTime = CFG.time + 30;
+      if (id === 'egg') S.hearts = S.maxHearts = CFG.hearts + 1;
+      if (id === 'shield') S.shield = true;
+      if (id === 'hint') S.hints = 2;
+    }
+    picked = -1;
     Object.keys(z.skills).forEach((k) => (S.bySkill[k] = { n: 0, ok: 0 }));
     $('#t-zone').textContent = `${z.emoji} ${z.name}`;
     $('#npc-line').textContent = `Ada：「${ADA_ZONE[zoneId] || '準備好了嗎？'}」`;
@@ -140,12 +169,17 @@
   }
 
   function hud() {
-    $('#hearts').innerHTML = [...Array(CFG.hearts).keys()].map((k) => `<span class="egg${k < S.hearts ? '' : ' lost'}">🥚</span>`).join('');
+    $('#hearts').innerHTML = [...Array(S.maxHearts).keys()].map((k) => `<span class="egg${k < S.hearts ? '' : ' lost'}">🥚</span>`).join('');
+    const c = S.card && CARDS[S.card];
+    $('#card-hud').innerHTML = !c ? '' : S.card === 'hint'
+      ? `<button class="btn mini" id="use-hint" ${S.hints && !S.paused && !S.q.hinted ? '' : 'disabled'} title="快捷鍵 H">🔍 提示（剩 ${S.hints} 次）</button>`
+      : S.card === 'shield' ? `<span class="chip${S.shield ? '' : ' used'}">🛡️ 護盾${S.shield ? '' : '已用'}</span>` : `<span class="chip">${c.icon} ${c.name}</span>`;
+    const hb = $('#use-hint'); if (hb) hb.onclick = useHint;
     $('#hearts').setAttribute('aria-label', `剩餘彩蛋 ${S.hearts} 顆`);
     $('#time').textContent = `⏱️ ${Math.ceil(S.time)}s`;
     $('#score').textContent = Math.round(S.score);
     $('#streak').textContent = S.streak >= CFG.streakAt ? `🔥 ${S.streak} 連擊 ×${CFG.streakMul}` : '';
-    $('#timebar').style.width = `${(S.time / CFG.time) * 100}%`;
+    $('#timebar').style.width = `${(S.time / S.maxTime) * 100}%`;
     const p = Math.max(0, S.patience / CFG.patience);
     const bar = $('#patience');
     bar.style.width = `${p * 100}%`;
@@ -192,13 +226,15 @@
       S.paused = true;
       setTimeout(() => { if (S && S.hearts > 0) nextQ(); }, 650);
     } else {
-      S.streak = 0; S.hearts--;
+      S.streak = 0;
+      let shieldMsg = '';
+      if (S.shield) { S.shield = false; shieldMsg = '<p class="shield-msg">🛡️ 護盾擋下了這次失誤，彩蛋沒有減少！</p>'; } else S.hearts--;
       S.wrong.push({ prompt: q.prompt, yours, right, explain: q.explain, skill: q.skill });
       S.paused = true;
       $('#npc-line').textContent = 'Ada：「先深呼吸3次，並再嘗試。」';
       const fb = $('#feedback');
       fb.className = 'feedback bad';
-      fb.innerHTML = `<b>${i === -1 ? '⌛ 時間到' : '❌ 答錯了'}</b>　正確答案：<span class="ans">${right}</span><div class="ex">${q.explain}</div><button class="btn primary" id="cont">${S.hearts > 0 ? '繼續 ↵' : '看結算 ↵'}</button>`;
+      fb.innerHTML = `<b>${i === -1 ? '⌛ 時間到' : '❌ 答錯了'}</b>　正確答案：<span class="ans">${right}</span>${shieldMsg}<div class="ex">${q.explain}</div><button class="btn primary" id="cont">${S.hearts > 0 ? '繼續 ↵' : '看結算 ↵'}</button>`;
       fb.hidden = false;
       $('#cont').addEventListener('click', cont);
       $('#cont').focus();
@@ -226,11 +262,13 @@
     // 至少答 8 題才能拿高階稱號，避免只答 1 題就 100%
     const effRate = S.n >= CFG.minForTop ? rate : Math.min(rate, 0.69);
     const title = TITLES.filter((t) => effRate >= t.min).pop();
+    const pass = reason === 'time' && effRate >= PASS_RATE;
     S.result = { zone: S.zone, zoneName: z.name, reason, score: Math.round(S.score), n: S.n, correct: S.correct,
-      rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date() };
+      rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date(), pass, card: S.card };
     saveBest(S.result);
 
-    $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '彩蛋全部失去了'}`;
+    $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '彩蛋全部失去了'}${pass ? '　🎉 過關！' : ''}`;
+    renderReward(pass);
     $('#t-result').innerHTML = `${esc(title.t)}<small>${esc(title.d)}</small>`;
     $('#r-score').textContent = S.result.score;
     $('#r-correct').textContent = `${S.correct} / ${S.n}`;
@@ -257,12 +295,67 @@
         <tr><th>稱號</th><td>${esc(r.title)}</td></tr>
         <tr><th>得分</th><td>${r.score}</td></tr>
         <tr><th>答對／作答</th><td>${r.correct} / ${r.n}（${Math.round(r.rate * 100)}%）</td></tr>
+        <tr><th>過關</th><td>${r.pass ? '是' : '否'}</td></tr>
+        <tr><th>使用道具卡</th><td>${r.card ? `${CARDS[r.card].icon} ${CARDS[r.card].name}` : '未使用'}</td></tr>
       </tbody></table>
       <h3 class="h3">能力分析</h3><div class="skills">${skillBars(r)}</div>
       <h3 class="h3">錯題知識卡（${r.wrong.length} 張）</h3>
       <div class="cards">${r.wrong.map(cardHTML).join('') || '<p>全部答對！</p>'}</div>
       <h3 class="h3">我的反思</h3><div class="reflect">這次最需要加強的是：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>`;
     show('v-report');
+  }
+
+  // ---------- 道具卡：持有、選擇、提示 ----------
+  function loadCards() { try { const a = JSON.parse(localStorage.getItem('dl-cards') || '[]'); return Array.isArray(a) ? a.filter((x) => CARDS[x]) : []; } catch { return []; } }
+  function saveCards(a) { try { localStorage.setItem('dl-cards', JSON.stringify(a.slice(0, MAX_CARDS))); } catch { /* 略過 */ } }
+
+  function renderCardPick() {
+    const inv = loadCards();
+    picked = -1;
+    const box = $('#card-pick');
+    if (!inv.length) { box.innerHTML = '<p class="hint">🎴 目前沒有道具卡。過關後可以挑一張，下次挑戰時帶進來使用。</p>'; return; }
+    box.innerHTML = `<p class="cp-title">🎴 要攜帶一張道具卡嗎？（可不選；開始後就會用掉）</p><div class="cp-list">${inv.map((id, k) => `<button type="button" class="pcard" data-k="${k}" aria-pressed="false"><b>${CARDS[id].icon} ${CARDS[id].name}</b><small>${CARDS[id].desc}</small></button>`).join('')}</div>`;
+    box.querySelectorAll('.pcard').forEach((b) => b.addEventListener('click', () => {
+      const k = +b.dataset.k;
+      picked = picked === k ? -1 : k;
+      box.querySelectorAll('.pcard').forEach((x) => { const on = +x.dataset.k === picked; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+    }));
+  }
+
+  function renderReward(pass) {
+    const box = $('#r-reward');
+    if (!pass) {
+      box.innerHTML = `<p class="hint">🎴 過關條件：撐到時間結束（彩蛋沒有全部失去），而且正確率達 ${PASS_RATE * 100}%（至少作答 ${CFG.minForTop} 題）。過關就能挑一張道具卡！</p>`;
+      return;
+    }
+    const inv = loadCards();
+    if (inv.length >= MAX_CARDS) {
+      box.innerHTML = `<p class="hint">🎴 你已經持有 ${MAX_CARDS} 張道具卡（上限），先在下一次挑戰用掉一張，再來領新的吧！</p>`;
+      return;
+    }
+    const offer = Object.keys(CARDS).sort(() => Math.random() - 0.5).slice(0, 3);
+    box.innerHTML = `<div class="reward"><p class="cp-title">🎉 過關獎勵：選一張道具卡帶到下一次挑戰（目前持有 ${inv.length}/${MAX_CARDS} 張）</p><div class="cp-list">${offer.map((id) => `<button type="button" class="pcard" data-id="${id}"><b>${CARDS[id].icon} ${CARDS[id].name}</b><small>${CARDS[id].desc}</small></button>`).join('')}</div></div>`;
+    box.querySelectorAll('.pcard').forEach((b) => b.addEventListener('click', () => {
+      const a = loadCards(); a.push(b.dataset.id); saveCards(a);
+      const c = CARDS[b.dataset.id];
+      box.innerHTML = `<div class="reward"><p class="cp-title">✅ 已收下 ${c.icon} ${c.name}（目前持有 ${a.length}/${MAX_CARDS} 張），下次挑戰開始前可以選擇攜帶。</p></div>`;
+    }));
+  }
+
+  function useHint() {
+    if (!S || S.paused || !S.hints || S.q.hinted) return;
+    const q = S.q;
+    if (q.type === 'cells' || q.type === 'seg') {
+      const want = q.answerSet.map(String).filter((m) => !S.sel.has(m));
+      const el = want.length && document.querySelector(`#opts [data-m="${want[Math.floor(Math.random() * want.length)]}"]`);
+      if (!el) return;
+      el.classList.add('hinted');
+    } else {
+      const wrong = [0, 1, 2, 3].filter((k) => k !== q.answer).sort(() => Math.random() - 0.5).slice(0, 2);
+      wrong.forEach((k) => { const b = document.querySelector(`.opt[data-i="${k}"]`); b.disabled = true; b.classList.add('elim'); });
+    }
+    S.hints--; q.hinted = true;
+    hud();
   }
 
   // ---------- 最佳紀錄（只存在本機瀏覽器） ----------
@@ -284,9 +377,15 @@
 
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea')) return;
+    if (e.key === 'Enter' && e.target.closest && e.target.closest('.pcard')) return; // 讓 Enter 選卡，不要直接開始
+    if ((e.key === 'h' || e.key === 'H') && $('#v-play').classList.contains('active')) { useHint(); return; }
     const play = $('#v-play').classList.contains('active');
     const pickType = S && S.q && (S.q.type === 'cells' || S.q.type === 'seg');
-    if (play && /^[1-4]$/.test(e.key) && S && !S.paused && !pickType) { e.preventDefault(); answer(+e.key - 1); }
+    if (play && /^[1-4]$/.test(e.key) && S && !S.paused && !pickType) {
+      e.preventDefault();
+      const b = document.querySelector(`.opt[data-i="${+e.key - 1}"]`);
+      if (b && !b.disabled) answer(+e.key - 1);
+    }
     else if (play && e.key === 'Enter' && S && !S.paused && pickType && $('#feedback').hidden) { e.preventDefault(); answer('cells'); }
     else if (e.key === 'Enter') {
       if (play && !$('#feedback').hidden && $('#cont')) { e.preventDefault(); cont(); }

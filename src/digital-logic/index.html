@@ -77,7 +77,21 @@
       </table>
       <p class="hint">⚠ 至少要作答 <b>8 題</b>，才能拿到「紅石修復員」以上的稱號，所以答得又快又準最有利。</p>
 
-      <h3>五、結算之後</h3>
+      <h3>五、過關與道具卡 🎴</h3>
+      <p><b>過關條件</b>：撐到時間結束（彩蛋沒有全部失去），而且正確率達 <b>70%</b>（至少作答 8 題）。過關後可以從 3 張道具卡中<b>挑 1 張</b>收下，最多持有 <b>3 張</b>。</p>
+      <p>下一次挑戰（任何一區都可以）開始前，在深呼吸畫面選擇要不要<b>攜帶 1 張</b>；遊戲開始後這張卡就會用掉。</p>
+      <table class="score-table">
+        <thead><tr><th>道具卡</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td>⏳ 時間延長卡</td><td>本區時間 +30 秒（共 150 秒）</td></tr>
+          <tr><td>🥚 備用彩蛋卡</td><td>多 1 顆彩蛋（共 4 顆）</td></tr>
+          <tr><td>🛡️ 護盾卡</td><td>第一次答錯或逾時不會失去彩蛋（連擊仍會歸零）</td></tr>
+          <tr><td>🔍 提示卡</td><td>遊戲中可用 2 次（按畫面上的「提示」或鍵盤 <kbd>H</kbd>）：選擇題刪去 2 個錯誤選項；點選題標出 1 個正確的位置</td></tr>
+        </tbody>
+      </table>
+      <p class="hint">道具卡只存在你目前使用的這台裝置的瀏覽器裡；學習報告會註明這次有沒有使用道具卡。</p>
+
+      <h3>六、結算之後</h3>
       <ul>
         <li><b>能力分析</b>：顯示你在每一種題型的答對率，看出自己哪裡最需要加強。</li>
         <li><b>錯題知識卡 📇</b>：每一題答錯的題目都會附上完整解題步驟，請務必看過再挑戰。</li>
@@ -87,6 +101,7 @@
     </details>
 
     <h2 class="h2">選擇區域</h2>
+    <p class="inv" id="inv"></p>
     <div class="zones" id="zones"></div>
 
   </section>
@@ -102,6 +117,7 @@
         </div>
         <div class="tips" id="tips"></div>
       </div>
+      <div class="card-pick" id="card-pick"></div>
       <button class="btn ghost" id="skip-breath">略過，直接開始 ↵</button>
     </div>
   </section>
@@ -114,6 +130,7 @@
       <span class="time" id="time" aria-label="剩餘時間"></span>
       <span class="score">⭐ <b id="score">0</b></span>
       <span class="streak" id="streak"></span>
+      <span class="card-hud" id="card-hud"></span>
     </div>
     <div class="timebar"><i id="timebar"></i></div>
 
@@ -134,6 +151,7 @@
       <h2 id="t-result" class="title-big"></h2>
       <p class="r-score">得分 <b id="r-score"></b>　答對 <b id="r-correct"></b>　正確率 <b id="r-rate"></b></p>
     </div>
+    <div id="r-reward"></div>
     <h3 class="h3">能力分析</h3>
     <div class="skills" id="r-skills"></div>
     <h3 class="h3">📇 錯題知識卡 <small id="r-wrong-n"></small></h3>
