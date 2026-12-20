@@ -224,7 +224,10 @@
       const groups = sol.map((c) => ({ cells: new Set(cellsOf(c, n)) }));
       return {
         prompt: `${fx}，最簡 SOP 式是？${kmap(n, { values: vals })}`,
-        ...mc(sopHTML(sol), cands, () => sopHTML([randCube(n, rnd(1, 2)), randCube(n, rnd(1, 2))])),
+        ...mc(sopHTML(sol), cands, () => { // 備用選項也必須「真的錯」
+          for (let t = 0; t < 50; t++) { const r = [randCube(n, rnd(1, 2)), randCube(n, rnd(1, 2))]; if (wrong(r)) return sopHTML(r.sort()); }
+          return '0';
+        }),
         explain: `孤立的方格先圈、區塊越大越好${dcs.length ? '（X 可以幫忙把圈加大，但不必全部圈到）' : ''}：<br>${sol.map((c, k) => `<span class="gtag g${k}">圈 ${k + 1}</span> ${cellsOf(c, n).map((m) => (dcs.includes(m) ? `X${m}` : `m${m}`)).join(', ')} → <b>${termHTML(c)}</b>`).join('<br>')}<br>最簡 SOP：<b>F = ${sopHTML(sol)}</b>${kmap(n, { values: vals, groups, index: true })}`,
         _check: { n, ones, dcs },
       };
