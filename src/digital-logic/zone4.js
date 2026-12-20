@@ -1,5 +1,6 @@
-/* OASIS 數位邏輯圖書館 — 第四區「鑄造坊」：組合邏輯電路
- * 加法器／減法器、比較器、同位元、編碼器／解碼器、多工器／解多工器
+/* OASIS 數位邏輯圖書館 — 中央處理單元（組合邏輯電路），分成兩區：
+ *   運算單元：加法器、減法器、比較器、同位元
+ *   控制單元：編碼器、解碼器（含七段顯示器）、多工器、解多工器
  * 符號依課堂講義：全加器 S、C<sub>o</sub>；全減器 D、B<sub>o</sub>；同位元 P、偵錯輸出 E；
  * 編碼器 X→Y；多工器 I、S、Y；74138 為低態輸出（G1=1、G2A=G2B=0 時工作）。
  */
@@ -287,12 +288,57 @@
     } },
   ];
 
-  DLQ.ZONES.z4 = {
-    id: 'z4', name: '鑄造坊', place: '組合邏輯迴廊', emoji: '⚒️',
-    units: '加減法器・比較器・同位元・編解碼器・多工器',
-    intro: '迴廊深處的鑄造坊停工了！加法器、比較器、編解碼器與多工器都等著你修好。',
-    skills: { add: '加法器與減法器', cmp: '比較器與同位元', code: '編碼器與解碼器', mux: '多工器與解多工器' },
-    pool,
+  // 每一題型所屬能力（依上方題型順序）
+  const SKILLMAP = ['add', 'add', 'sub', 'add', 'cmp', 'cmp', 'par', 'par', 'enc', 'dec', 'dec', 'dec', 'dec', 'mux', 'mux', 'mux', 'demux'];
+  pool.forEach((q, i) => { q.skill = SKILLMAP[i]; });
+
+  // 追加題型：半減器
+  pool.push({ skill: 'sub', minLv: 1, gen() {
+    const X = rnd(0, 1), Y = rnd(0, 1);
+    const D = X ^ Y, Bo = !X && Y ? 1 : 0;
+    return {
+      prompt: `<b>半減器</b>計算 X − Y，其中 X = ${X}、Y = ${Y}，輸出是？`,
+      ...pairOpts('D', s('B', 'o'), D, Bo),
+      explain: `半減器：<b>D = X ⊕ Y</b>、<b>${s('B', 'o')} = ${ov('X')}Y</b>（只有 0 − 1 時不夠減，要借位）。<br>${X} − ${Y}：${Bo ? '不夠減，借 1 當 2 → 2 − 1 = 1，所以 D = 1、' + s('B', 'o') + ' = 1' : `D = ${D}、${s('B', 'o')} = 0`}。`,
+      _in: { k: 'hs', X, Y },
+    };
+  } });
+  // 追加題型：編碼器輸出的布林式
+  pool.push({ skill: 'enc', minLv: 2, gen() {
+    const j = rnd(0, 2);
+    const terms = (b) => [...Array(8).keys()].filter((k) => (k >> b) & 1).map((k) => s('X', k)).join(' + ');
+    const wrong = [0, 1, 2].filter((b) => b !== j).map(terms);
+    const lowHalf = [0, 1, 2, 3].map((k) => s('X', k)).join(' + ');
+    return {
+      prompt: `8 對 3 編碼器的輸出 <b>${s('Y', j)}</b> 的布林式是？`,
+      ...mc(terms(j), [...wrong, lowHalf], () => '—'),
+      explain: `${s('Y', j)} 是輸出二進位碼的第 ${j} 位元：哪些 ${s('X', 'k')} 的編號 k 在第 ${j} 位元是 1，就把它們 OR 起來。<br>${[0, 1, 2].map((b) => `${s('Y', b)} = ${terms(b)}`).join('<br>')}`,
+      _in: { k: 'encx', j },
+    };
+  } });
+
+  const ALU = ['add', 'sub', 'cmp', 'par'], CU = ['enc', 'dec', 'mux', 'demux'];
+  DLQ.ZONES.alu = {
+    id: 'alu', name: '運算單元', place: '中央處理單元', emoji: '➕',
+    units: '加法器・減法器・比較器・同位元',
+    skills: { add: '加法器', sub: '減法器', cmp: '比較器', par: '同位元' },
+    tips: [
+      `<b>加法器</b>：半加器 S = A ⊕ B、C = AB；全加器 S = A ⊕ B ⊕ ${s('C', 'i')}，三個輸入中<b>至少兩個 1</b> 才進位。`,
+      `<b>減法器</b>：差 D 和全加器的 S 一樣是 XOR；<b>不夠減就借位</b>（${s('B', 'o')} = 1），借來的 1 當 2 用。`,
+      '<b>比較器與同位元</b>：比大小從<b>最高位元</b>比起，相等用 XNOR；偶同位是「含 P 在內 1 的個數為偶數」，只能偵測<b>奇數個</b>錯誤。',
+    ],
+    pool: pool.filter((q) => ALU.includes(q.skill)),
+  };
+  DLQ.ZONES.cu = {
+    id: 'cu', name: '控制單元', place: '中央處理單元', emoji: '🎛️',
+    units: '編碼器・解碼器（七段顯示器）・多工器・解多工器',
+    skills: { enc: '編碼器', dec: '解碼器', mux: '多工器', demux: '解多工器' },
+    tips: [
+      '<b>編碼器多變少</b>（2ⁿ → n），<b>解碼器少變多</b>（n → 2ⁿ）；解碼器的每一條輸出就是一個最小項。',
+      '<b>74138 是低態輸出</b>：G1 = 1、G2A = G2B = 0 才工作，被選到的那條輸出 <b>0</b>，其餘為 1。',
+      '<b>多工器</b>由選擇線決定哪個輸入送到 Y；<b>解多工器</b>把一個輸入送到選定的輸出。I<sub>3</sub>I<sub>2</sub>I<sub>1</sub>I<sub>0</sub> 由左到右是由高到低。',
+    ],
+    pool: pool.filter((q) => CU.includes(q.skill)),
   };
   DLQ.seg7 = seg7;
   DLQ._z4 = { SEG };

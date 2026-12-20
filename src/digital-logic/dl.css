@@ -58,6 +58,16 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5p
 .breath-text { font-size: 1.3rem; font-weight: 800; min-height: 2em; }
 @media (prefers-reduced-motion: reduce) { .breath { transition: none; } .view.active { animation: none; } }
 
+/* 呼吸＋重點提要 */
+.breath-row { display: flex; gap: 28px; align-items: center; justify-content: center; text-align: left; margin-top: 10px; }
+.breath-row > div:first-child { flex: none; width: 200px; text-align: center; }
+.tips { background: #fff; border-radius: 16px; padding: 14px 20px; box-shadow: var(--shadow); max-width: 480px; border-left: 6px solid var(--sun); }
+.tips h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--coral-dark); }
+.tips ol { margin: 0; padding-left: 1.3em; } .tips li { margin: 6px 0; line-height: 1.7; }
+.tips code { font-size: .95em; }
+.egg { display: inline-block; transition: opacity .3s, filter .3s; }
+.egg.lost { opacity: .25; filter: grayscale(1); }
+
 /* 遊戲 */
 .hud { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; font-weight: 800; }
 .zone-tag { background: var(--sun-soft); border-radius: 999px; padding: 2px 12px; }
@@ -160,6 +170,7 @@ button.sg:focus-visible { outline: 3px solid var(--coral-dark); outline-offset: 
 .foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 20px; border-top: 1px solid var(--line); }
 
 @media (max-width: 760px) {
+  .breath-row { flex-direction: column; gap: 6px; } .breath { margin: 14px auto; }
   .top { padding: 10px 14px; } .brand { display: none; }
   .rules { grid-template-columns: 1fr 1fr; }
   .zones { grid-template-columns: 1fr; }

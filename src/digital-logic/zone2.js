@@ -270,6 +270,11 @@
     units: '布林代數定理・卡諾圖・最簡 SOP・通用閘',
     intro: '電路太胖、太耗電！用布林代數與卡諾圖幫它瘦身。',
     skills: { law: '布林代數定理', map: '卡諾圖基礎', simp: '卡諾圖化簡', univ: '通用閘' },
+    tips: [
+      '<b>卡諾圖排列是格雷碼</b> 00、01、11、10；最左與最右（4 變數時最上與最下）也算相鄰，對角線不算。',
+      '<b>圈選格數必須是 2ⁿ</b>：圈 2 格消 1 個變數、圈 4 格消 2 個；孤立的先圈、圈越大越好，X 可以幫忙但不必圈到。',
+      `<b>笛摩根定理</b>：${ov('AB')} = ${ov('A')} + ${ov('B')}、${ov('A + B')} = ${ov('A')}${ov('B')}；只用 NAND（或只用 NOR）就能組出任何電路，所以叫<b>通用閘</b>。`,
+    ],
     pool,
   };
   Object.assign(DLQ, { kmap, _k: { minimize, cellsOf, covers, termHTML, sopHTML, evalSop, layout, cellM, LAWS } });

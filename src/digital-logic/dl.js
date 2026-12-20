@@ -14,7 +14,7 @@
     { min: 0.95, t: '首席邏輯師', d: '完美的解碼者！可以去幫同學了。' },
   ];
   const ADA_OK = ['做得好！', '漂亮，繼續！', '系統恢復一格。', '你看懂了！', '節奏很好。'];
-  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。', z2: '圈越大，消去的變數越多，電路就越精簡。', z4: '每一台機器都是一張真值表，先看輸入，再推輸出。' };
+  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。', z2: '圈越大，消去的變數越多，電路就越精簡。', alu: '運算單元負責算：加、減、比大小，都從真值表出發。', cu: '控制單元負責指揮：選哪一條線、送到哪裡，都由選擇線決定。' };
   const LOCKED = [
     { emoji: '🔊', name: '回聲密室', units: '八大邏輯閘・真值表', note: '即將開放' },
     { emoji: '🕰️', name: '時間之塔', units: '正反器・漣波／同步計數器', note: '即將開放' },
@@ -59,9 +59,19 @@
     const steps = ['吸氣…', '吐氣…'];
     let i = 0;
     const el = $('#breath'), tx = $('#breath-text');
+    $('#skip-breath').textContent = '略過，直接開始 ↵';
+    $('#skip-breath').className = 'btn ghost';
+    const z = Z[zoneId];
+    $('#tips').innerHTML = `<h3>${z.emoji} ${z.name}・本區重點</h3><ol>${(z.tips || []).map((t) => `<li>${t}</li>`).join('')}</ol>`;
     el.classList.remove('in'); void el.offsetWidth;
     const step = () => {
-      if (i >= 6) return begin(zoneId);
+      if (i >= 6) { // 呼吸完成：停在重點提要，等學生按「開始挑戰」
+        tx.textContent = '準備好了，就開始吧！';
+        el.classList.remove('in');
+        $('#skip-breath').textContent = '開始挑戰 ▶';
+        $('#skip-breath').className = 'btn primary';
+        return;
+      }
       tx.textContent = `${steps[i % 2]}（${Math.floor(i / 2) + 1}/3）`;
       el.classList.toggle('in', i % 2 === 0);
       i++;
@@ -130,7 +140,8 @@
   }
 
   function hud() {
-    $('#hearts').textContent = '❤️'.repeat(S.hearts) + '🤍'.repeat(CFG.hearts - S.hearts);
+    $('#hearts').innerHTML = [...Array(CFG.hearts).keys()].map((k) => `<span class="egg${k < S.hearts ? '' : ' lost'}">🥚</span>`).join('');
+    $('#hearts').setAttribute('aria-label', `剩餘彩蛋 ${S.hearts} 顆`);
     $('#time').textContent = `⏱️ ${Math.ceil(S.time)}s`;
     $('#score').textContent = Math.round(S.score);
     $('#streak').textContent = S.streak >= CFG.streakAt ? `🔥 ${S.streak} 連擊 ×${CFG.streakMul}` : '';
@@ -219,7 +230,7 @@
       rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date() };
     saveBest(S.result);
 
-    $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '愛心用完了'}`;
+    $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '彩蛋全部失去了'}`;
     $('#t-result').innerHTML = `${esc(title.t)}<small>${esc(title.d)}</small>`;
     $('#r-score').textContent = S.result.score;
     $('#r-correct').textContent = `${S.correct} / ${S.n}`;
