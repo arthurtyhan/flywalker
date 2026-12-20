@@ -14,10 +14,9 @@
     { min: 0.95, t: '首席邏輯師', d: '完美的解碼者！可以去幫同學了。' },
   ];
   const ADA_OK = ['做得好！', '漂亮，繼續！', '系統恢復一格。', '你看懂了！', '節奏很好。'];
-  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。', z2: '圈越大，消去的變數越多，電路就越精簡。' };
+  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。', z2: '圈越大，消去的變數越多，電路就越精簡。', z4: '每一台機器都是一張真值表，先看輸入，再推輸出。' };
   const LOCKED = [
     { emoji: '🔊', name: '回聲密室', units: '八大邏輯閘・真值表', note: '即將開放' },
-    { emoji: '⚒️', name: '鑄造坊', units: '加法器・比較器・編解碼器・多工器', note: '即將開放' },
     { emoji: '🕰️', name: '時間之塔', units: '正反器・漣波／同步計數器', note: '即將開放' },
   ];
 
@@ -95,19 +94,21 @@
     S.q = q; S.lastKind = q.kind; S.patience = CFG.patience; S.paused = false;
     $('#q-text').innerHTML = q.prompt;
     const opts = $('#opts');
-    if (q.type === 'cells') { // 卡諾圖點選題
+    if (q.type === 'cells' || q.type === 'seg') { // 點選題：卡諾圖方格／七段顯示器
       S.sel = new Set();
-      opts.className = 'opts cells';
-      opts.innerHTML = `${window.DLQ.kmap(q.n, { interactive: true, index: true })}<div class="cells-bar"><span id="sel-n">已選 0 格</span><button class="btn primary" id="confirm">確認 ↵</button></div>`;
-      opts.querySelectorAll('.kc').forEach((b) => {
-        const m = +b.dataset.m;
-        if (q.given === m) { b.classList.add('given'); b.disabled = true; b.insertAdjacentHTML('beforeend', '<b>★</b>'); return; }
+      const unit = q.type === 'seg' ? '段' : '格';
+      opts.className = `opts cells ${q.type}`;
+      const board = q.type === 'seg' ? window.DLQ.seg7({ interactive: true }) : window.DLQ.kmap(q.n, { interactive: true, index: true });
+      opts.innerHTML = `${board}<div class="cells-bar"><span id="sel-n">已選 0 ${unit}</span><button class="btn primary" id="confirm">確認 ↵</button></div>`;
+      opts.querySelectorAll('.kc, .sg').forEach((b) => {
+        const m = b.dataset.m;
+        if (q.given !== undefined && String(q.given) === m) { b.classList.add('given'); b.disabled = true; b.insertAdjacentHTML('beforeend', '<b>★</b>'); return; }
         b.addEventListener('click', () => {
           if (S.paused) return;
           S.sel.has(m) ? S.sel.delete(m) : S.sel.add(m);
           b.classList.toggle('on', S.sel.has(m));
           b.setAttribute('aria-pressed', S.sel.has(m));
-          $('#sel-n').textContent = `已選 ${S.sel.size} 格`;
+          $('#sel-n').textContent = `已選 ${S.sel.size} ${unit}`;
         });
       });
       $('#confirm').addEventListener('click', () => answer('cells'));
@@ -144,15 +145,17 @@
     if (!S || S.paused) return;
     const q = S.q;
     let ok, yours, right;
-    if (q.type === 'cells') {
-      const want = new Set(q.answerSet);
+    if (q.type === 'cells' || q.type === 'seg') {
+      const want = new Set(q.answerSet.map(String));
       const got = i === 'cells' ? S.sel : new Set();
       ok = i === 'cells' && got.size === want.size && [...got].every((m) => want.has(m));
-      const list = (set) => [...set].sort((a, b) => a - b).map((m) => `m${m}`).join(', ');
-      yours = i === -1 ? '（逾時未作答）' : got.size ? list(got) : '（未選任何方格）';
+      const list = (set) => (q.type === 'seg'
+        ? [...set].sort().join('、')
+        : [...set].map(Number).sort((a, b) => a - b).map((m) => `m${m}`).join(', '));
+      yours = i === -1 ? '（逾時未作答）' : got.size ? list(got) : '（未選任何一項）';
       right = list(want);
-      document.querySelectorAll('.kc').forEach((b) => {
-        const m = +b.dataset.m; b.disabled = true;
+      document.querySelectorAll('.kc, .sg').forEach((b) => {
+        const m = b.dataset.m; b.disabled = true;
         if (want.has(m)) b.classList.add('right');
         else if (got.has(m)) b.classList.add('wrong');
       });
@@ -271,8 +274,9 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea')) return;
     const play = $('#v-play').classList.contains('active');
-    if (play && /^[1-4]$/.test(e.key) && S && !S.paused && S.q.type !== 'cells') { e.preventDefault(); answer(+e.key - 1); }
-    else if (play && e.key === 'Enter' && S && !S.paused && S.q.type === 'cells' && $('#feedback').hidden) { e.preventDefault(); answer('cells'); }
+    const pickType = S && S.q && (S.q.type === 'cells' || S.q.type === 'seg');
+    if (play && /^[1-4]$/.test(e.key) && S && !S.paused && !pickType) { e.preventDefault(); answer(+e.key - 1); }
+    else if (play && e.key === 'Enter' && S && !S.paused && pickType && $('#feedback').hidden) { e.preventDefault(); answer('cells'); }
     else if (e.key === 'Enter') {
       if (play && !$('#feedback').hidden && $('#cont')) { e.preventDefault(); cont(); }
       else if ($('#v-breath').classList.contains('active')) { e.preventDefault(); begin(lastZone); }

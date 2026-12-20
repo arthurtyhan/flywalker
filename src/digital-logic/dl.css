@@ -115,6 +115,23 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5p
 .ex .kmap { margin-left: 0; }
 .ans { font-family: var(--mono); }
 
+/* 七段顯示器（共陰極） */
+.seg7 { position: relative; width: 7.5em; height: 11.7em; margin: 10px auto; font-size: 20px; }
+.ex .seg7 { font-size: 9px; margin: 8px 0 0; }
+.sg { position: absolute; display: grid; place-items: center; border-radius: .55em; background: #f3e6d6; color: var(--muted); font: 700 .8em var(--mono); border: none; padding: 0; }
+.sg-a { left: 1.25em; top: 0; width: 5em; height: 1.1em; } .sg-g { left: 1.25em; top: 5.3em; width: 5em; height: 1.1em; } .sg-d { left: 1.25em; top: 10.6em; width: 5em; height: 1.1em; }
+.sg-f { left: .15em; top: 1.1em; width: 1.1em; height: 4.2em; } .sg-b { left: 6.25em; top: 1.1em; width: 1.1em; height: 4.2em; }
+.sg-e { left: .15em; top: 6.4em; width: 1.1em; height: 4.2em; } .sg-c { left: 6.25em; top: 6.4em; width: 1.1em; height: 4.2em; }
+.sg.on { background: #d93a1f; color: #fff; }
+.ex .sg { color: transparent; }
+button.sg { cursor: pointer; } button.sg:hover:not(:disabled) { background: var(--sun-soft); }
+button.sg.on { background: #d93a1f; color: #fff; }
+button.sg.right { background: var(--mint-soft); box-shadow: 0 0 0 3px var(--mint); color: var(--mint); }
+button.sg.on.right { background: var(--mint); color: #fff; }
+button.sg.wrong { background: var(--red-soft); box-shadow: 0 0 0 3px var(--red); color: var(--red); }
+button.sg:focus-visible { outline: 3px solid var(--coral-dark); outline-offset: 2px; }
+.q .big { font-size: 1.5em; color: var(--coral-dark); }
+
 /* 結算 */
 .result-head { text-align: center; background: linear-gradient(135deg, #fff1de, #ffe6da); border-radius: var(--radius); padding: 22px; }
 .title-big { font-size: 2rem; margin: 4px 0; } .title-big small { display: block; font-size: .95rem; color: var(--muted); font-weight: 400; }
