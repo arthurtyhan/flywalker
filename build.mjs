@@ -106,7 +106,7 @@ function home(lang) {
     </div>
     <div class="hero-photo">
       <div class="blob" aria-hidden="true"></div>
-      <picture><source type="image/webp" srcset="assets/photo-400.webp 400w, assets/photo-800.webp 800w" sizes="(max-width: 900px) min(260px, 66vw), 340px"><img src="${P.photo}" alt="${esc(tx(P.name, lang))}" width="320" height="320" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='${lang === 'en' ? '../' : ''}assets/avatar.svg'"></picture>
+      <picture><source type="image/webp" srcset="assets/photo-400.webp 400w, assets/photo-500.webp 500w, assets/photo-800.webp 800w" sizes="(max-width: 900px) min(260px, 66vw), 340px"><img src="${P.photo}" alt="${esc(tx(P.name, lang))}" width="320" height="320" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='${lang === 'en' ? '../' : ''}assets/avatar.svg'"></picture>
       <span class="sticker s1" aria-hidden="true">📡</span><span class="sticker s2" aria-hidden="true">🤖</span><span class="sticker s3" aria-hidden="true">☀️</span>
     </div>
   </div>
@@ -204,7 +204,7 @@ for (const lang of ['zh', 'en']) {
   for (const p of PAGES) {
     const title = p === 'index' ? '' : p === 'lab' ? tx(S.lab.name, lang) : tx(UI.nav[p], lang);
     let html = layout(lang, p, title, builders[p](lang));
-    if (lang === 'en') html = html.replace(/src="assets\//g, 'src="../assets/'); html = lang === 'en' ? html.replace(/srcset="assets\//g, 'srcset="../assets/').replace(/, assets\/photo-800/g, ', ../assets/photo-800') : html;
+    if (lang === 'en') html = html.replace(/src="assets\//g, 'src="../assets/'); html = lang === 'en' ? html.replace(/srcset="assets\//g, 'srcset="../assets/').replace(/, assets\//g, ', ../assets/') : html;
     fs.writeFileSync(path.join(dir, p === 'index' ? 'index.html' : `${p}.html`), html);
   }
 }
