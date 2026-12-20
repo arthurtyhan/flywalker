@@ -285,7 +285,7 @@ export const lab = {
   equipment: [
     { icon: '💻', qty: 24, zh: '個人電腦', en: 'Desktop PCs', model: 'ASUSPRO M840MB' },
     { icon: '📈', qty: 24, zh: '儲存式示波器', en: 'Digital Storage Oscilloscopes', model: 'GW INSTEK GDS-1102B' },
-    { icon: '〰️', qty: 24, zh: '函數波產生器', en: 'Function Generators', model: 'GW INSTEK SFG-2100' },
+    { icon: '〰️', qty: 24, zh: '函數波產生器', en: 'Function Generators', model: 'GW INSTEK SFG-2110' },
     { icon: '🔋', qty: 24, zh: '3 通道電源供應器', en: '3-Channel Power Supplies', model: 'GW INSTEK GPD-3303D' },
     { icon: '🔍', qty: 21, zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzers' },
     { icon: '🧩', qty: 21, zh: '數位邏輯平台實驗器', en: 'Digital Logic Trainers' },
@@ -295,6 +295,13 @@ export const lab = {
     { icon: '🖥️', qty: null, zh: 'Altium Designer 17 電路板設計軟體', en: 'Altium Designer 17 PCB Design Software' },
     { icon: '🎨', qty: 21, zh: '互動設計應用系統', en: 'Interactive Design Kits' },
     { icon: '🏭', qty: 9, zh: 'IEC 可程式控制器與人機介面', en: 'IEC PLCs with HMIs' },
+  ],
+  // 檢定考生專區：儀器使用手冊（檔案放在本科「技能檢定術科場地設備使用手冊」頁面）
+  manualsPage: 'https://ee.ntc.edu.tw/p/405-1020-20519,c2375.php?Lang=zh-tw',
+  manuals: [
+    { icon: '📈', zh: '儲存式示波器', en: 'Digital Storage Oscilloscope', model: 'GW INSTEK GDS-1102B', file: 'GDS-1000B user manual (TC)(0911)-1' },
+    { icon: '〰️', zh: '函數波產生器', en: 'Function Generator', model: 'GW INSTEK SFG-2110', file: '固緯電子函數波SFG2110使用手冊.pdf' },
+    { icon: '🔋', zh: '3 通道電源供應器', en: '3-Channel Power Supply', model: 'GW INSTEK GPD-3303D', file: 'GPD-3303D 電源供應器操作手冊.pdf' },
   ],
 };
 
