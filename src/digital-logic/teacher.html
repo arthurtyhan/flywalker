@@ -34,13 +34,16 @@
     </div>
     <p id="stat" class="hint"></p>
     <div class="tabs" role="tablist">
-      <button class="tab on" data-tab="students" role="tab">👥 學生總覽</button>
+      <button class="tab on" data-tab="dash" role="tab">📊 學習儀表板</button>
+      <button class="tab" data-tab="students" role="tab">👥 學生總覽</button>
       <button class="tab" data-tab="rows" role="tab">📋 上傳明細</button>
     </div>
-    <div id="tab-students" class="tcard scroll"></div>
+    <div id="tab-dash"></div>
+    <div id="tab-students" class="tcard scroll" hidden></div>
     <div id="tab-rows" class="tcard scroll" hidden></div>
   </section>
 </main>
+<script src="teacher-dash.js"></script>
 <script src="teacher.js"></script>
 </body>
 </html>

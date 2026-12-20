@@ -7,8 +7,14 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const tw = (ms) => new Date(ms).toLocaleString('zh-TW', { hour12: false });
   let key = sessionStorage.getItem('dl-teacher-key') || '';
-  let rows = [];
+  let rows = [], roster = [];
 
+  // 起始日期預設為本學期開始（8/1 或 2/1），可自行改
+  (function () {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth() + 1;
+    const start = m >= 8 ? `${y}-08-01` : m >= 2 ? `${y}-02-01` : `${y - 1}-08-01`;
+    $('#f-from').value = start;
+  })();
   Object.entries(ZONES).forEach(([id, n]) => $('#f-zone').insertAdjacentHTML('beforeend', `<option value="${id}">${n}</option>`));
 
   async function api(path, opts = {}) {
@@ -27,7 +33,7 @@
     const res = await api(`/api/teacher/results?${q}`);
     const d = await res.json();
     if (!res.ok) { $('#stat').textContent = `⚠ ${d.error || '讀取失敗'}`; return false; }
-    rows = d.rows;
+    rows = d.rows; roster = d.roster || [];
     render();
     return true;
   }
@@ -49,6 +55,7 @@
         const b = s.best[z];
         return `<td class="num best">${b ? `${b.score} ${b.pass ? '<span class="pass">✓</span>' : ''}<br><small>${Math.round(b.rate * 100)}%</small>` : '—'}</td>`;
       }).join('')}<td>${tw(s.last)}</td></tr>`).join('')}</tbody></table>` : '<p class="hint">目前沒有資料。</p>';
+    window.DLDash?.render($('#tab-dash'), rows, roster, { zone: $('#f-zone').value, student: $('#f-student').value.trim(), from: $('#f-from').value, to: $('#f-to').value });
     $('#tab-rows').innerHTML = rows.length ? `<table class="t"><thead><tr><th>#</th><th>上傳時間</th><th>組別</th><th>學號</th><th>姓名</th><th>區域</th><th>得分</th><th>答對／作答</th><th>正確率</th><th>過關</th><th>稱號</th><th>道具卡</th><th>結束</th><th></th></tr></thead><tbody>${
       rows.map((r) => `<tr><td class="num">${r.id}</td><td>${tw(r.created_at)}</td><td>${esc(r.grp)}</td><td>${esc(r.student_id)}</td><td>${esc(r.name)}</td><td>${ZONES[r.zone] || esc(r.zone)}</td><td class="num">${r.score}</td><td class="num">${r.correct} / ${r.n}</td><td class="num">${Math.round((r.correct / r.n) * 100)}%</td><td>${r.pass ? '<span class="pass">✓</span>' : ''}</td><td>${esc(r.title)}</td><td>${r.card ? CARDS[r.card] || esc(r.card) : ''}</td><td>${r.reason === 'time' ? '時間到' : '彩蛋用完'}</td><td><button class="del" data-id="${r.id}" title="刪除這筆（例如測試資料）">🗑</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">目前沒有資料。</p>';
     document.querySelectorAll('.del').forEach((b) => b.addEventListener('click', async () => {
@@ -86,8 +93,7 @@
   $('#dl-all').addEventListener('click', () => download().catch(() => {}));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
-    $('#tab-students').hidden = t.dataset.tab !== 'students';
-    $('#tab-rows').hidden = t.dataset.tab !== 'rows';
+    ['dash', 'students', 'rows'].forEach((n) => { $(`#tab-${n}`).hidden = t.dataset.tab !== n; });
   }));
   if (key) { $('#login').hidden = true; $('#app').hidden = false; load().catch(() => {}); }
 })();
