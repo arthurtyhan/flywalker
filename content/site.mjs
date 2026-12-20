@@ -283,7 +283,7 @@ export const lab = {
     { zh: 'FPGA 應用與實習', en: 'FPGA Applications & Lab', hrs: 4 },
   ],
   equipment: [
-    { icon: '💻', qty: 24, zh: '個人電腦', en: 'Desktop PCs', model: 'ASUSPRO M840MB' },
+    { icon: '💻', qty: 24, zh: '個人電腦', en: 'Desktop PCs', model: 'ASUS M901MDR' },
     { icon: '📈', qty: 24, zh: '儲存式示波器', en: 'Digital Storage Oscilloscopes', model: 'GW INSTEK GDS-1102B' },
     { icon: '〰️', qty: 24, zh: '函數波產生器', en: 'Function Generators', model: 'GW INSTEK SFG-2110' },
     { icon: '🔋', qty: 24, zh: '3 通道電源供應器', en: '3-Channel Power Supplies', model: 'GW INSTEK GPD-3303D' },
@@ -297,12 +297,13 @@ export const lab = {
     { icon: '🏭', qty: 9, zh: 'IEC 可程式控制器與人機介面', en: 'IEC PLCs with HMIs' },
   ],
   // 檢定考生專區：儀器使用手冊（檔案放在本科「技能檢定術科場地設備使用手冊」頁面）
+  // url 有填＝卡片直接下載 PDF；url 空白＝卡片連到下載網頁
   manualsPage: 'https://ee.ntc.edu.tw/p/405-1020-20519,c2375.php?Lang=zh-tw',
   manuals: [
-    { icon: '📈', zh: '儲存式示波器', en: 'Digital Storage Oscilloscope', model: 'GW INSTEK GDS-1102B', file: '固緯電子儲存式示波器GDS-1102B使用手冊.pdf' },
-    { icon: '〰️', zh: '函數波產生器', en: 'Function Generator', model: 'GW INSTEK SFG-2110', file: '固緯電子函數波SFG2110使用手冊.pdf' },
-    { icon: '🔋', zh: '3 通道電源供應器', en: '3-Channel Power Supply', model: 'GW INSTEK GPD-3303D', file: 'GPD-3303D 電源供應器操作手冊.pdf' },
-    { icon: '🔍', zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzer', model: 'Perytech PTA-32128', file: '沛瑞科技PTA-32128中文說明書.pdf' },
+    { icon: '📈', zh: '儲存式示波器', en: 'Digital Storage Oscilloscope', model: 'GW INSTEK GDS-1102B', file: '固緯電子儲存式示波器GDS-1102B使用手冊.pdf', url: '' }, // 上傳到本科網頁後，把該檔的下載連結貼到 url,
+    { icon: '〰️', zh: '函數波產生器', en: 'Function Generator', model: 'GW INSTEK SFG-2110', file: '固緯電子函數波SFG2110使用手冊.pdf', size: '0.8 MB', url: 'https://ee.ntc.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelV5TDNCMFlWOHlNVFF5TUY4ek56STVNVEUxWHprNE16UTVMbkJrWmc9PQ==&fname=LOGGROOK004011KKEDLKIGLOVWB425GGFGB004KKTXGDLK40OKROCDPOWW54KLOKNO00YXYX2004XWLOST14TSLOKL34NKMKGGYTDCSSLKA4FGTWGG10A0USLOLKGG2144LK50SXRK30US30EC34USICUTXTA4SSA0B4ECFGFG00B5FCYWQOHD05HC04EGXWQOOKA0KK20UWB1NOHD51NLRK&cg=2375' },
+    { icon: '🔋', zh: '3 通道電源供應器', en: '3-Channel Power Supply', model: 'GW INSTEK GPD-3303D', file: 'GPD-3303D 電源供應器操作手冊.pdf', size: '2.3 MB', url: 'https://ee.ntc.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelV5TDNCMFlWOHlORGc1TUY4M05EWTFNelEyWHpjNU1Ea3dMbkJrWmc9PQ==&fname=QO54XWSSLOSSTXXX44VWROWT34B4TSLO14FGQL24A1NPDCB5OKJCSTB4WSHGJGA0WW00GDYXDG24A0WS14OKICICB0FGGCHCTXJDOOFCYSYWJG50CCTSCDGHIC40TXZX20NO5410RK30JG3020FCYW354435MLVSSSNKYSUWOOEC45FCDGLKUT10IG04FG34OO30GDB1B430A1A1&cg=2375' },
+    { icon: '🔍', zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzer', model: 'Perytech PTA-32128', file: '沛瑞科技PTA-32128中文說明書.pdf', size: '1.4 MB', url: 'https://ee.ntc.edu.tw/app/index.php?Action=downloadfile&file=WVhSMFlXTm9MelV5TDNCMFlWOHlNVFF5TVY4M01qSTJOamd5WHprNE16UTVMbkJrWmc9PQ==&fname=WSGGIGGHYWWW11JHEDLKJGMOQOMOWT34DGJC4010TXJDLK40OKJCFD54LO54LKOKSSPOIDLPA4A0DCGDKOMO40YSWSB0SSICVXVXXWTSSWZWWXUWUSSSXSFCGC44EHZXHCA0UWIGZSDG40XS50B0MOXS0135QPFGXWECCD5400OKLKQKKKCGA500IG04GD34VWJGGDB1B430A1A1&cg=2375' },
   ],
 };
 
