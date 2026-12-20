@@ -287,7 +287,7 @@ export const lab = {
     { icon: '📈', qty: 24, zh: '儲存式示波器', en: 'Digital Storage Oscilloscopes', model: 'GW INSTEK GDS-1102B' },
     { icon: '〰️', qty: 24, zh: '函數波產生器', en: 'Function Generators', model: 'GW INSTEK SFG-2110' },
     { icon: '🔋', qty: 24, zh: '3 通道電源供應器', en: '3-Channel Power Supplies', model: 'GW INSTEK GPD-3303D' },
-    { icon: '🔍', qty: 21, zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzers' },
+    { icon: '🔍', qty: 21, zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzers', model: 'Perytech PTA-32128' },
     { icon: '🧩', qty: 21, zh: '數位邏輯平台實驗器', en: 'Digital Logic Trainers' },
     { icon: '🛠️', qty: 21, zh: '嵌入式電腦控制發展系統（含感測器模組）', en: 'Embedded Control Kits (with sensor modules)' },
     { icon: '🏠', qty: 10, zh: '智慧家庭雲端感測控制系統', en: 'Smart-Home Cloud Sensing & Control Kits' },
@@ -299,9 +299,10 @@ export const lab = {
   // 檢定考生專區：儀器使用手冊（檔案放在本科「技能檢定術科場地設備使用手冊」頁面）
   manualsPage: 'https://ee.ntc.edu.tw/p/405-1020-20519,c2375.php?Lang=zh-tw',
   manuals: [
-    { icon: '📈', zh: '儲存式示波器', en: 'Digital Storage Oscilloscope', model: 'GW INSTEK GDS-1102B', file: 'GDS-1000B user manual (TC)(0911)-1' },
+    { icon: '📈', zh: '儲存式示波器', en: 'Digital Storage Oscilloscope', model: 'GW INSTEK GDS-1102B', file: '固緯電子儲存式示波器GDS-1102B使用手冊.pdf' },
     { icon: '〰️', zh: '函數波產生器', en: 'Function Generator', model: 'GW INSTEK SFG-2110', file: '固緯電子函數波SFG2110使用手冊.pdf' },
     { icon: '🔋', zh: '3 通道電源供應器', en: '3-Channel Power Supply', model: 'GW INSTEK GPD-3303D', file: 'GPD-3303D 電源供應器操作手冊.pdf' },
+    { icon: '🔍', zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzer', model: 'Perytech PTA-32128', file: '沛瑞科技PTA-32128中文說明書.pdf' },
   ],
 };
 
