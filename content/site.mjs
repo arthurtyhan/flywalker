@@ -284,7 +284,7 @@ export const lab = {
   ],
   equipment: [
     { icon: '💻', qty: 24, zh: '個人電腦', en: 'Desktop PCs', model: 'ASUSPRO M840MB' },
-    { icon: '📈', qty: 24, zh: '儲存式示波器', en: 'Digital Storage Oscilloscopes', model: 'GW INSTEK GDS-1072-U' },
+    { icon: '📈', qty: 24, zh: '儲存式示波器', en: 'Digital Storage Oscilloscopes', model: 'GW INSTEK GDS-1102B' },
     { icon: '〰️', qty: 24, zh: '函數波產生器', en: 'Function Generators', model: 'GW INSTEK SFG-2100' },
     { icon: '🔋', qty: 24, zh: '3 通道電源供應器', en: '3-Channel Power Supplies', model: 'GW INSTEK GPD-3303D' },
     { icon: '🔍', qty: 21, zh: '邏輯分析儀（PC Base）', en: 'PC-Based Logic Analyzers' },
