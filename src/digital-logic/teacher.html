@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>教師後台｜OASIS 數位邏輯圖書館</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="dl.css">
+<link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+<header class="top"><a class="back" href="./">← 回遊戲大廳</a><span class="brand">🔐 教師後台・成績查詢</span></header>
+<main class="tmain">
+  <section id="login" class="tcard">
+    <h1>教師後台</h1>
+    <p class="hint">請輸入在 Cloudflare 設定的教師金鑰（TEACHER_KEY）。金鑰只保存在這個瀏覽器分頁，關閉分頁就會清除。</p>
+    <form id="login-form" class="row">
+      <input type="password" id="key" autocomplete="current-password" placeholder="教師金鑰" required>
+      <button class="btn primary">登入</button>
+      <span id="login-msg" class="msg" role="status"></span>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <div class="tcard filters">
+      <label>區域 <select id="f-zone"><option value="">全部</option></select></label>
+      <label>學號／姓名 <input id="f-student" placeholder="可輸入部分文字"></label>
+      <label>日期 <input type="date" id="f-from"> ～ <input type="date" id="f-to"></label>
+      <button class="btn primary" id="reload">🔄 查詢</button>
+      <span class="spacer"></span>
+      <button class="btn" id="dl-all">⬇ 下載全部 CSV</button>
+      <button class="btn" id="dl-research">⬇ 研究用 CSV（去識別化）</button>
+      <button class="btn ghost" id="logout">登出</button>
+    </div>
+    <p id="stat" class="hint"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="students" role="tab">👥 學生總覽</button>
+      <button class="tab" data-tab="rows" role="tab">📋 上傳明細</button>
+    </div>
+    <div id="tab-students" class="tcard scroll"></div>
+    <div id="tab-rows" class="tcard scroll" hidden></div>
+  </section>
+</main>
+<script src="teacher.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+.tmain { max-width: 1200px; margin: 0 auto; padding: 20px 16px 40px; }
+.tcard { background: #fff; border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.tcard h1 { margin: 0 0 6px; font-size: 1.5rem; }
+.row, .filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.filters label { display: flex; gap: 6px; align-items: center; font-weight: 700; }
+.tmain input, .tmain select { font: inherit; border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; background: #fff; }
+#key { width: 22em; }
+.spacer { flex: 1; }
+.msg { font-weight: 700; color: var(--coral-dark); }
+.tabs { display: flex; gap: 6px; margin: 4px 0 8px; }
+.tab { border: 2px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 16px; font: inherit; font-weight: 800; cursor: pointer; color: var(--ink); }
+.tab.on { background: var(--coral-dark); border-color: var(--coral-dark); color: #fff; }
+.scroll { overflow-x: auto; }
+table.t { border-collapse: collapse; width: 100%; font-size: .92rem; }
+table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
+table.t th { background: var(--tint); position: sticky; top: 0; cursor: pointer; }
+table.t td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.pass { color: var(--mint); font-weight: 800; }
+.del { border: none; background: none; color: var(--red); cursor: pointer; font: inherit; }
+.best small { color: var(--muted); }

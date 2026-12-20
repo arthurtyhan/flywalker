@@ -160,6 +160,19 @@ button.sg.wrong { background: var(--red-soft); box-shadow: 0 0 0 3px var(--red);
 button.sg:focus-visible { outline: 3px solid var(--coral-dark); outline-offset: 2px; }
 .q .big { font-size: 1.5em; color: var(--coral-dark); }
 
+/* 成績上傳 */
+.upload { display: block; background: #fff; border-radius: 16px; padding: 14px 18px; margin: 14px 0 0; box-shadow: var(--shadow); border-left: 6px solid var(--mint); }
+.upload.off { border-left-color: var(--line); } .upload.done { border-left-color: var(--mint); background: var(--mint-soft); }
+.upload p { margin: 6px 0 0; }
+.up-fields { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 10px 0; }
+.up-fields label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+.up-fields input { font: inherit; border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; width: 9em; }
+.up-fields input:focus { outline: none; border-color: var(--sun); }
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; color: var(--muted); }
+.consent input { margin-top: .35em; width: 1.1em; height: 1.1em; flex: none; }
+.up-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+#up-msg { font-weight: 700; color: var(--coral-dark); }
+
 /* 結算 */
 .result-head { text-align: center; background: linear-gradient(135deg, #fff1de, #ffe6da); border-radius: var(--radius); padding: 22px; }
 .title-big { font-size: 2rem; margin: 4px 0; } .title-big small { display: block; font-size: .95rem; color: var(--muted); font-weight: 400; }

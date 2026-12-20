@@ -116,6 +116,11 @@
       if (id === 'hint') S.hints = 2;
     }
     picked = -1;
+    // 向成績系統領取這一局的局號（離線或系統未設定時略過，不影響遊玩）
+    S.run = null;
+    const thisRun = S;
+    fetch('/api/start', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ zone: zoneId }) })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.run_id && S === thisRun) S.run = d.run_id; }).catch(() => {});
     Object.keys(z.skills).forEach((k) => (S.bySkill[k] = { n: 0, ok: 0 }));
     $('#t-zone').textContent = `${z.emoji} ${z.name}`;
     $('#npc-line').textContent = `Ada：「${ADA_ZONE[zoneId] || '準備好了嗎？'}」`;
@@ -262,12 +267,14 @@
     const effRate = S.n >= CFG.minForTop ? rate : Math.min(rate, 0.69);
     const title = TITLES.filter((t) => effRate >= t.min).pop();
     const pass = reason === 'time' && effRate >= PASS_RATE;
+    const playS = Math.round((Date.now() - S.started) / 1000);
     S.result = { zone: S.zone, zoneName: z.name, reason, score: Math.round(S.score), n: S.n, correct: S.correct,
-      rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date(), pass, card: S.card };
+      rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date(), pass, card: S.card, run: S.run, playS, uploaded: null };
     saveBest(S.result);
 
     $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '彩蛋全部失去了'}${pass ? '　🎉 過關！' : ''}`;
     renderReward(pass);
+    renderUpload();
     $('#t-result').innerHTML = `${esc(title.t)}<small>${esc(title.d)}</small>`;
     $('#r-score').textContent = S.result.score;
     $('#r-correct').textContent = `${S.correct} / ${S.n}`;
@@ -288,6 +295,10 @@
   function report() {
     const r = S.result;
     $('#rp-date').textContent = r.at.toLocaleString('zh-TW', { hour12: false });
+    const me = loadMe();
+    if (!$('#rp-name').value) $('#rp-name').value = me.name || '';
+    if (!$('#rp-id').value) $('#rp-id').value = me.sid || '';
+    if (!$('#rp-group').value) $('#rp-group').value = me.grp || '';
     $('#rp-body').innerHTML = `
       <table class="rp-table"><tbody>
         <tr><th>區域</th><td>${Z[r.zone].emoji} ${esc(r.zoneName)}（${esc(Z[r.zone].units)}）</td></tr>
@@ -296,6 +307,7 @@
         <tr><th>答對／作答</th><td>${r.correct} / ${r.n}（${Math.round(r.rate * 100)}%）</td></tr>
         <tr><th>過關</th><td>${r.pass ? '是' : '否'}</td></tr>
         <tr><th>使用道具卡</th><td>${r.card ? `${CARDS[r.card].icon} ${CARDS[r.card].name}` : '未使用'}</td></tr>
+        <tr><th>成績上傳</th><td>${r.uploaded ? `已上傳（收據編號 #${r.uploaded.id}，${new Date(r.uploaded.at).toLocaleString('zh-TW', { hour12: false })}）` : '未上傳'}</td></tr>
       </tbody></table>
       <h3 class="h3">能力分析</h3><div class="skills">${skillBars(r)}</div>
       <h3 class="h3">錯題知識卡（${r.wrong.length} 張）</h3>
@@ -355,6 +367,52 @@
     }
     S.hints--; q.hinted = true;
     hud();
+  }
+
+  // ---------- 成績上傳 ----------
+  function loadMe() { try { return JSON.parse(localStorage.getItem('dl-me') || '{}'); } catch { return {}; } }
+  function saveMe(me) { try { localStorage.setItem('dl-me', JSON.stringify(me)); } catch { /* 略過 */ } }
+
+  function renderUpload() {
+    const r = S.result, box = $('#r-upload');
+    if (!r.run) {
+      box.innerHTML = '<div class="upload off"><b>☁️ 成績上傳</b><p class="hint">目前無法連線到成績系統（可能網路中斷，或系統尚未開放）。請改用下方「學習報告」存成 PDF 繳交。</p></div>';
+      return;
+    }
+    const me = loadMe();
+    box.innerHTML = `<form class="upload" id="up-form" novalidate>
+      <b>☁️ 上傳這一局的成績給老師</b>
+      <div class="up-fields">
+        <label>學號 <input id="up-id" inputmode="text" autocomplete="off" maxlength="12" value="${esc(me.sid || '')}" required></label>
+        <label>姓名 <input id="up-name" autocomplete="name" maxlength="20" value="${esc(me.name || '')}" required></label>
+        <label>組別 <input id="up-grp" maxlength="10" value="${esc(me.grp || '')}"></label>
+      </div>
+      <label class="consent"><input type="checkbox" id="up-consent"><span>我同意這一局的成績在<b>去除姓名與學號</b>後，作為韓端勇老師教學實踐研究的分析資料。（不勾選不影響成績，也可以照常上傳）</span></label>
+      <div class="up-bar"><button class="btn primary" id="up-btn" type="submit">上傳成績</button><span id="up-msg" role="status" aria-live="polite"></span></div>
+      <p class="hint small">每一局只能上傳一次；同一台裝置下次會自動帶入學號與姓名。</p>
+    </form>`;
+    $('#up-form').addEventListener('submit', (e) => { e.preventDefault(); upload(); });
+  }
+
+  async function upload() {
+    const r = S.result, msg = $('#up-msg'), btn = $('#up-btn');
+    const sid = $('#up-id').value.trim().toUpperCase(), name = $('#up-name').value.trim(), grp = $('#up-grp').value.trim();
+    if (!/^[A-Z0-9]{4,12}$/.test(sid)) { msg.textContent = '⚠ 學號請填 4～12 個英數字'; $('#up-id').focus(); return; }
+    if (!name) { msg.textContent = '⚠ 請填寫姓名'; $('#up-name').focus(); return; }
+    saveMe({ sid, name, grp });
+    btn.disabled = true; msg.textContent = '上傳中…';
+    const body = { run_id: r.run, zone: r.zone, student_id: sid, name, grp, score: r.score, n: r.n, correct: r.correct,
+      reason: r.reason, card: r.card, play_s: r.playS, by_skill: r.bySkill, consent: $('#up-consent').checked };
+    try {
+      const res = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { msg.textContent = `⚠ ${d.error || '上傳失敗，請稍後再試'}`; btn.disabled = res.status === 409; return; }
+      r.uploaded = { id: d.id, at: d.created_at };
+      $('#r-upload').innerHTML = `<div class="upload done"><b>✅ 已上傳給老師</b><p>收據編號 <b>#${d.id}</b>｜${esc(sid)} ${esc(name)}｜${new Date(d.created_at).toLocaleString('zh-TW', { hour12: false })}</p><p class="hint small">可以截圖保存收據編號；學習報告上也會註明已上傳。</p></div>`;
+    } catch {
+      msg.textContent = '⚠ 網路連線失敗，請確認網路後再按一次「上傳成績」';
+      btn.disabled = false;
+    }
   }
 
   // ---------- 最佳紀錄（只存在本機瀏覽器） ----------

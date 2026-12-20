@@ -211,6 +211,6 @@ for (const lang of ['zh', 'en']) {
     fs.writeFileSync(path.join(dir, p === 'index' ? 'index.html' : `${p}.html`), html);
   }
 }
-fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${['zh', 'en'].flatMap((l) => PAGES.map((p) => `  <url><loc>${absUrl(l, p)}</loc><xhtml:link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', p)}"/><xhtml:link rel="alternate" hreflang="en" href="${absUrl('en', p)}"/></url>`)).concat(`  <url><loc>${SITE_URL}/digital-logic/</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('Built →', path.resolve(OUT));
