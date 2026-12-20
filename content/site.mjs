@@ -338,7 +338,7 @@ export const studentAwards = [
 
 // ---------------- 教學資源 ----------------
 export const teachingResources = [
-  { icon: '🎓', title: { zh: '國立臺東專科學校 數位學習平台', en: 'NTC E-Learning Platform' }, desc: { zh: '各學期課程綱要與數位教材', en: 'Syllabi and course materials for each semester' }, url: 'http://elearning.ntc.edu.tw/' },
+  { icon: '🔢', title: { zh: '數位邏輯：OASIS 數位邏輯圖書館', en: 'Digital Logic: OASIS Logic Library' }, desc: { zh: '闖關遊戲檢視學習成果：進制轉換、補數、卡諾圖化簡……', en: 'A quiz game to check your progress (in Chinese): number systems, complements, K-maps…' }, url: '/digital-logic/', internal: true },
   { icon: '🏁', title: { zh: '115-1 數位邏輯 小組計分賽成績公告', en: '115-1 Digital Logic Team Scoreboard' }, desc: { zh: '依組別公告（Google 試算表）', en: 'Posted by team (Google Sheets)' }, url: 'https://drive.google.com/file/d/14jnkpf83FwTJniJmxV9loYgssK6nyNde/view' },
 ];
 

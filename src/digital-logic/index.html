@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OASIS 數位邏輯圖書館｜數位邏輯闖關遊戲</title>
+<meta name="description" content="國立臺東專科學校 電機工程科 數位邏輯課程闖關遊戲：進制轉換、BCD、補數、卡諾圖化簡，限時答題檢視學習成果。">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="dl.css">
+</head>
+<body>
+<a class="skip" href="#app">跳到主要內容</a>
+<header class="top">
+  <a class="back" href="/teaching">← 韓端勇老師｜教學</a>
+  <span class="brand">📚 OASIS 數位邏輯圖書館</span>
+</header>
+
+<main id="app">
+  <!-- 大廳 -->
+  <section id="v-home" class="view active" aria-labelledby="t-home">
+    <div class="hero">
+      <div class="ada" aria-hidden="true">🧙‍♀️</div>
+      <div>
+        <p class="kicker">數位邏輯・闖關遊戲</p>
+        <h1 id="t-home">OASIS 數位邏輯圖書館</h1>
+        <p class="lead">圖書館的紅石系統出了狀況，館長 <b>Ada</b> 需要你的幫忙。每一區都是一場限時挑戰：答對讓系統恢復運作，答錯就扣一顆 ❤️。三顆愛心用完，或時間結束，就會結算你的學習報告。</p>
+      </div>
+    </div>
+
+    <div class="rules">
+      <div><b>⏱️ 限時 90 秒</b><span>每題還有耐心條，太久沒作答會扣愛心</span></div>
+      <div><b>❤️ 三顆愛心</b><span>答錯或逾時各扣一顆</span></div>
+      <div><b>🔥 連擊加成</b><span>連續答對 3 題起，得分 ×1.5</span></div>
+      <div><b>📇 錯題知識卡</b><span>答錯的題目會附上這一題的解法</span></div>
+    </div>
+
+    <h2 class="h2">選擇區域</h2>
+    <div class="zones" id="zones"></div>
+
+    <details class="teacher">
+      <summary>關於這個遊戲・給老師</summary>
+      <ul>
+        <li>題目全部由程式<b>隨機產生、自動批改</b>，每次遊玩都是新題目，無法背答案。</li>
+        <li>建議用法：課前暖身（5 分鐘）、單元結束的隨堂檢驗、期末複習；學生可列印學習報告。</li>
+        <li>鍵盤操作：<kbd>1</kbd>～<kbd>4</kbd> 作答、<kbd>Enter</kbd> 開始／繼續。</li>
+        <li>故事延續課堂的「OASIS 數位邏輯圖書館」紅石任務；Ada 的失敗提醒與正念呼吸練習一致。</li>
+        <li>目前不需登入；成績僅存在學生自己的瀏覽器，不會上傳。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- 開場呼吸 -->
+  <section id="v-breath" class="view" aria-labelledby="t-breath">
+    <div class="breath-wrap">
+      <h2 id="t-breath" class="h2">開始前，先深呼吸 3 次</h2>
+      <div class="breath" id="breath" aria-hidden="true"></div>
+      <p class="breath-text" id="breath-text" aria-live="polite">吸氣…</p>
+      <button class="btn ghost" id="skip-breath">略過，直接開始 ↵</button>
+    </div>
+  </section>
+
+  <!-- 遊戲 -->
+  <section id="v-play" class="view" aria-labelledby="t-zone">
+    <div class="hud">
+      <span id="t-zone" class="zone-tag"></span>
+      <span class="hearts" id="hearts" aria-label="剩餘愛心"></span>
+      <span class="time" id="time" aria-label="剩餘時間"></span>
+      <span class="score">⭐ <b id="score">0</b></span>
+      <span class="streak" id="streak"></span>
+    </div>
+    <div class="timebar"><i id="timebar"></i></div>
+
+    <div class="qcard">
+      <div class="npc"><span aria-hidden="true">🧙‍♀️</span><p id="npc-line">Ada：「先從簡單的開始。」</p></div>
+      <p class="q" id="q-text"></p>
+      <div class="patience" aria-hidden="true"><i id="patience"></i></div>
+      <div class="opts" id="opts"></div>
+    </div>
+
+    <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 結算 -->
+  <section id="v-result" class="view" aria-labelledby="t-result">
+    <div class="result-head">
+      <p class="kicker" id="r-zone"></p>
+      <h2 id="t-result" class="title-big"></h2>
+      <p class="r-score">得分 <b id="r-score"></b>　答對 <b id="r-correct"></b>　正確率 <b id="r-rate"></b></p>
+    </div>
+    <h3 class="h3">能力分析</h3>
+    <div class="skills" id="r-skills"></div>
+    <h3 class="h3">📇 錯題知識卡 <small id="r-wrong-n"></small></h3>
+    <div class="cards" id="r-cards"></div>
+    <div class="actions">
+      <button class="btn primary" id="again">🔁 再挑戰一次</button>
+      <button class="btn" id="to-report">🖨️ 學習報告（列印／存 PDF）</button>
+      <button class="btn ghost" id="to-home">🏛️ 回大廳</button>
+    </div>
+  </section>
+
+  <!-- 學習報告（列印用） -->
+  <section id="v-report" class="view" aria-labelledby="t-report">
+    <div class="report">
+      <h2 id="t-report">OASIS 數位邏輯圖書館　學習報告</h2>
+      <p class="r-meta">國立臺東專科學校 電機工程科　數位邏輯　　<span id="rp-date"></span></p>
+      <div class="fields">
+        <label>姓名 <input id="rp-name" autocomplete="name"></label>
+        <label>學號 <input id="rp-id" inputmode="numeric"></label>
+        <label>組別 <input id="rp-group"></label>
+      </div>
+      <div id="rp-body"></div>
+      <p class="noprint hint">填好姓名與學號後按「列印」，在列印視窗選「另存為 PDF」即可存檔。</p>
+      <div class="actions noprint">
+        <button class="btn primary" id="print">🖨️ 列印／存 PDF</button>
+        <button class="btn ghost" id="back-result">← 回結算</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">國立臺東專科學校 電機工程科　韓端勇老師・數位邏輯　|　<a href="/">回個人網站首頁</a></footer>
+
+<script src="questions.js"></script>
+<script src="dl.js"></script>
+</body>
+</html>

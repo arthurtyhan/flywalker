@@ -167,7 +167,7 @@ ${section('philosophy', zh ? '我的教學 ✏️' : 'How I teach ✏️', `<div
 </div>`)}
 ${section('tpr', zh ? '教學實踐研究 🧪' : 'Teaching Practice Research 🧪', `<ol class="timeline">${tpr.map((p) => `<li><time>${p.period}</time><span>${esc(tx(p, lang))}${p.award ? ` <span class="badge gold">⭐ ${zh ? '績優' : 'Outstanding'}</span>` : ''}</span></li>`).join('')}</ol>`, 'tint')}
 ${section('courses', zh ? '實驗室課程 🔧' : 'Lab Courses 🔧', `<ul class="chips big">${S.lab.courses.map((c) => `<li>${esc(tx(c, lang))} <small>${c.hrs}${zh ? ' 學時' : ' hrs'}</small></li>`).join('')}</ul>`)}
-${section('resources', zh ? '課程資源 🎒' : 'Course Resources 🎒', `<div class="cards two">${S.teachingResources.map((r) => `<a class="card link-card" href="${esc(r.url)}" target="_blank" rel="noopener"><div class="card-icon">${r.icon}</div><h3>${esc(tx(r.title, lang))} ↗</h3><p>${esc(tx(r.desc, lang))}</p></a>`).join('')}</div>
+${section('resources', zh ? '課程資源 🎒' : 'Course Resources 🎒', `<div class="cards two">${S.teachingResources.map((r) => `<a class="card link-card" href="${esc(r.url)}"${r.internal ? '' : ' target="_blank" rel="noopener"'}><div class="card-icon">${r.icon}</div><h3>${esc(tx(r.title, lang))}${r.internal ? ' →' : ' ↗'}</h3><p>${esc(tx(r.desc, lang))}</p></a>`).join('')}</div>
 <h3 class="sub">${zh ? '📄 寫 Word 報告你需要知道的事' : '📄 Writing reports in Word'}</h3><ul class="chips">${S.wordTips.map((w) => `<li><a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(tx(w, lang))} ↗</a></li>`).join('')}</ul>`, 'tint')}`;
 }
 
@@ -212,5 +212,5 @@ for (const lang of ['zh', 'en']) {
   }
 }
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${['zh', 'en'].flatMap((l) => PAGES.map((p) => `  <url><loc>${absUrl(l, p)}</loc><xhtml:link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', p)}"/><xhtml:link rel="alternate" hreflang="en" href="${absUrl('en', p)}"/></url>`)).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${['zh', 'en'].flatMap((l) => PAGES.map((p) => `  <url><loc>${absUrl(l, p)}</loc><xhtml:link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', p)}"/><xhtml:link rel="alternate" hreflang="en" href="${absUrl('en', p)}"/></url>`)).concat(`  <url><loc>${SITE_URL}/digital-logic/</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log('Built →', path.resolve(OUT));

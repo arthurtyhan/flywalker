@@ -1,0 +1,244 @@
+/* OASIS 數位邏輯圖書館 — 遊戲流程 */
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const Z = window.DLQ.ZONES;
+
+  // ---------- 設定 ----------
+  const CFG = { time: 90, hearts: 3, patience: 20, streakAt: 3, streakMul: 1.5 };
+  const TITLES = [ // 依正確率與題數給稱號
+    { min: 0, t: '見習學徒', d: '剛踏進圖書館，先回頭複習講義，再來挑戰！' },
+    { min: 0.5, t: '圖書館助理', d: '基本觀念有了，錯題卡看一遍會更穩。' },
+    { min: 0.7, t: '紅石修復員', d: '大部分題目難不倒你，挑戰更高分吧！' },
+    { min: 0.85, t: '邏輯館員', d: '又快又準，Ada 對你刮目相看。' },
+    { min: 0.95, t: '首席邏輯師', d: '完美的解碼者！可以去幫同學了。' },
+  ];
+  const ADA_OK = ['做得好！', '漂亮，繼續！', '系統恢復一格。', '你看懂了！', '節奏很好。'];
+  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。' };
+  const LOCKED = [
+    { emoji: '🧮', name: '化簡雙關', units: '布林代數・卡諾圖化簡・通用閘', note: '下一步開放' },
+    { emoji: '🔊', name: '回聲密室', units: '八大邏輯閘・真值表', note: '即將開放' },
+    { emoji: '⚒️', name: '鑄造坊', units: '加法器・比較器・編解碼器・多工器', note: '即將開放' },
+    { emoji: '🕰️', name: '時間之塔', units: '正反器・漣波／同步計數器', note: '即將開放' },
+  ];
+
+  // ---------- 狀態 ----------
+  let S = null; // 本局狀態
+  let tick = null;
+  let lastZone = 'z1';
+
+  const show = (id) => {
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === id));
+    window.scrollTo(0, 0);
+  };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- 大廳 ----------
+  function renderZones() {
+    const best = loadBest();
+    const open = Object.values(Z).map((z) => `
+      <button class="zone" data-zone="${z.id}">
+        <span class="z-emoji" aria-hidden="true">${z.emoji}</span>
+        <b>${z.name}</b><small>${z.place}｜${z.units}</small>
+        <span class="z-best">${best[z.id] ? `最佳：${best[z.id].score} 分・${best[z.id].title}` : '尚未挑戰'}</span>
+        <span class="z-go">開始挑戰 ▶</span>
+      </button>`).join('');
+    const locked = LOCKED.map((z) => `
+      <div class="zone locked" aria-disabled="true">
+        <span class="z-emoji" aria-hidden="true">${z.emoji}</span>
+        <b>${z.name}</b><small>${z.units}</small>
+        <span class="z-best">🔒 ${z.note}</span>
+      </div>`).join('');
+    $('#zones').innerHTML = open + locked;
+    document.querySelectorAll('button.zone').forEach((b) => b.addEventListener('click', () => startBreath(b.dataset.zone)));
+  }
+
+  // ---------- 開場呼吸（正念） ----------
+  let breathTimer = null;
+  function startBreath(zoneId) {
+    lastZone = zoneId;
+    show('v-breath');
+    const steps = ['吸氣…', '吐氣…'];
+    let i = 0;
+    const el = $('#breath'), tx = $('#breath-text');
+    el.classList.remove('in'); void el.offsetWidth;
+    const step = () => {
+      if (i >= 6) return begin(zoneId);
+      tx.textContent = `${steps[i % 2]}（${Math.floor(i / 2) + 1}/3）`;
+      el.classList.toggle('in', i % 2 === 0);
+      i++;
+      breathTimer = setTimeout(step, 2000);
+    };
+    step();
+    $('#skip-breath').focus();
+  }
+  $('#skip-breath').addEventListener('click', () => begin(lastZone));
+
+  // ---------- 開始 ----------
+  function begin(zoneId) {
+    clearTimeout(breathTimer);
+    const z = Z[zoneId];
+    S = { zone: zoneId, time: CFG.time, hearts: CFG.hearts, score: 0, streak: 0, n: 0, correct: 0,
+      bySkill: {}, wrong: [], q: null, lastKind: -1, patience: CFG.patience, paused: false, started: Date.now() };
+    Object.keys(z.skills).forEach((k) => (S.bySkill[k] = { n: 0, ok: 0 }));
+    $('#t-zone').textContent = `${z.emoji} ${z.name}`;
+    $('#npc-line').textContent = `Ada：「${ADA_ZONE[zoneId] || '準備好了嗎？'}」`;
+    show('v-play');
+    nextQ();
+    clearInterval(tick);
+    tick = setInterval(onTick, 100);
+  }
+
+  const level = () => (S.n < 4 ? 1 : S.n < 9 ? 2 : 3); // 題數越多難度越高
+
+  function nextQ() {
+    const q = window.DLQ.nextQuestion(S.zone, level(), S.lastKind);
+    S.q = q; S.lastKind = q.kind; S.patience = CFG.patience; S.paused = false;
+    $('#q-text').innerHTML = q.prompt;
+    $('#opts').innerHTML = q.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('');
+    document.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(+b.dataset.i)));
+    $('#feedback').hidden = true;
+    hud();
+  }
+
+  function onTick() {
+    if (!S || S.paused) return;
+    S.time -= 0.1; S.patience -= 0.1;
+    if (S.time <= 0) { S.time = 0; hud(); return finish('time'); }
+    if (S.patience <= 0) answer(-1); // 逾時
+    hud();
+  }
+
+  function hud() {
+    $('#hearts').textContent = '❤️'.repeat(S.hearts) + '🤍'.repeat(CFG.hearts - S.hearts);
+    $('#time').textContent = `⏱️ ${Math.ceil(S.time)}s`;
+    $('#score').textContent = Math.round(S.score);
+    $('#streak').textContent = S.streak >= CFG.streakAt ? `🔥 ${S.streak} 連擊 ×${CFG.streakMul}` : '';
+    $('#timebar').style.width = `${(S.time / CFG.time) * 100}%`;
+    const p = Math.max(0, S.patience / CFG.patience);
+    const bar = $('#patience');
+    bar.style.width = `${p * 100}%`;
+    bar.classList.toggle('low', p < 0.3);
+  }
+
+  function answer(i) {
+    if (!S || S.paused) return;
+    const q = S.q;
+    const ok = i === q.answer;
+    S.n++;
+    S.bySkill[q.skill].n++;
+    document.querySelectorAll('.opt').forEach((b, k) => {
+      b.disabled = true;
+      if (k === q.answer) b.classList.add('right');
+      else if (k === i) b.classList.add('wrong');
+    });
+    if (ok) {
+      S.correct++; S.bySkill[q.skill].ok++; S.streak++;
+      const gain = (100 + Math.round(Math.max(0, S.patience) * 5)) * (S.streak >= CFG.streakAt ? CFG.streakMul : 1);
+      S.score += gain;
+      $('#npc-line').textContent = `Ada：「${ADA_OK[Math.floor(Math.random() * ADA_OK.length)]}」`;
+      flash(`✅ +${Math.round(gain)}`, 'ok');
+      S.paused = true;
+      setTimeout(() => { if (S && S.hearts > 0) nextQ(); }, 650);
+    } else {
+      S.streak = 0; S.hearts--;
+      S.wrong.push({ prompt: q.prompt, yours: i >= 0 ? q.options[i] : '（逾時未作答）', right: q.options[q.answer], explain: q.explain, skill: q.skill });
+      S.paused = true;
+      $('#npc-line').textContent = 'Ada：「先深呼吸3次，並再嘗試。」';
+      const fb = $('#feedback');
+      fb.className = 'feedback bad';
+      fb.innerHTML = `<b>${i >= 0 ? '❌ 答錯了' : '⌛ 時間到'}</b>　正確答案：${q.options[q.answer]}<div class="ex">${q.explain}</div><button class="btn primary" id="cont">${S.hearts > 0 ? '繼續 ↵' : '看結算 ↵'}</button>`;
+      fb.hidden = false;
+      $('#cont').addEventListener('click', cont);
+      $('#cont').focus();
+      hud();
+    }
+  }
+  function cont() {
+    if (!S) return;
+    if (S.hearts <= 0) return finish('hearts');
+    nextQ();
+  }
+  function flash(text, cls) {
+    const fb = $('#feedback');
+    fb.className = `feedback ${cls}`;
+    fb.textContent = text;
+    fb.hidden = false;
+  }
+
+  // ---------- 結算 ----------
+  function finish(reason) {
+    clearInterval(tick);
+    const z = Z[S.zone];
+    const rate = S.n ? S.correct / S.n : 0;
+    // 至少答 8 題才能拿高階稱號，避免只答 1 題就 100%
+    const effRate = S.n >= 8 ? rate : Math.min(rate, 0.69);
+    const title = TITLES.filter((t) => effRate >= t.min).pop();
+    S.result = { zone: S.zone, zoneName: z.name, reason, score: Math.round(S.score), n: S.n, correct: S.correct,
+      rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date() };
+    saveBest(S.result);
+
+    $('#r-zone').textContent = `${z.emoji} ${z.name}　${reason === 'time' ? '時間到！' : '愛心用完了'}`;
+    $('#t-result').innerHTML = `${esc(title.t)}<small>${esc(title.d)}</small>`;
+    $('#r-score').textContent = S.result.score;
+    $('#r-correct').textContent = `${S.correct} / ${S.n}`;
+    $('#r-rate').textContent = `${Math.round(rate * 100)}%`;
+    $('#r-skills').innerHTML = skillBars(S.result);
+    $('#r-wrong-n').textContent = S.wrong.length ? `（${S.wrong.length} 張）` : '';
+    $('#r-cards').innerHTML = S.wrong.length ? S.wrong.map(cardHTML).join('') : '<p class="hint">全部答對，沒有錯題卡！🎉</p>';
+    show('v-result');
+    $('#again').focus();
+  }
+  const skillBars = (r) => Object.entries(r.bySkill).map(([k, v]) => {
+    const p = v.n ? Math.round((v.ok / v.n) * 100) : null;
+    return `<div class="skill"><span>${Z[r.zone].skills[k]}</span><div class="bar"><i style="width:${p ?? 0}%"></i></div><b>${p === null ? '未出題' : `${p}%（${v.ok}/${v.n}）`}</b></div>`;
+  }).join('');
+  const cardHTML = (w, i) => `<article class="kcard"><header>#${i + 1}　${Z[S.result.zone].skills[w.skill]}</header><p class="kq">${w.prompt}</p><p>你的答案：<span class="yours">${w.yours}</span>　正確：<span class="right">${w.right}</span></p><div class="ex">${w.explain}</div></article>`;
+
+  // ---------- 學習報告 ----------
+  function report() {
+    const r = S.result;
+    $('#rp-date').textContent = r.at.toLocaleString('zh-TW', { hour12: false });
+    $('#rp-body').innerHTML = `
+      <table class="rp-table"><tbody>
+        <tr><th>區域</th><td>${Z[r.zone].emoji} ${esc(r.zoneName)}（${esc(Z[r.zone].units)}）</td></tr>
+        <tr><th>稱號</th><td>${esc(r.title)}</td></tr>
+        <tr><th>得分</th><td>${r.score}</td></tr>
+        <tr><th>答對／作答</th><td>${r.correct} / ${r.n}（${Math.round(r.rate * 100)}%）</td></tr>
+      </tbody></table>
+      <h3 class="h3">能力分析</h3><div class="skills">${skillBars(r)}</div>
+      <h3 class="h3">錯題知識卡（${r.wrong.length} 張）</h3>
+      <div class="cards">${r.wrong.map(cardHTML).join('') || '<p>全部答對！</p>'}</div>
+      <h3 class="h3">我的反思</h3><div class="reflect">這次最需要加強的是：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>`;
+    show('v-report');
+  }
+
+  // ---------- 最佳紀錄（只存在本機瀏覽器） ----------
+  function loadBest() { try { return JSON.parse(localStorage.getItem('dl-best') || '{}'); } catch { return {}; } }
+  function saveBest(r) {
+    try {
+      const b = loadBest();
+      if (!b[r.zone] || r.score > b[r.zone].score) b[r.zone] = { score: r.score, title: r.title };
+      localStorage.setItem('dl-best', JSON.stringify(b));
+    } catch { /* 無痕模式等情況略過 */ }
+  }
+
+  // ---------- 事件 ----------
+  $('#again').addEventListener('click', () => startBreath(S.zone));
+  $('#to-report').addEventListener('click', report);
+  $('#to-home').addEventListener('click', () => { renderZones(); show('v-home'); });
+  $('#back-result').addEventListener('click', () => show('v-result'));
+  $('#print').addEventListener('click', () => window.print());
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches('input, textarea')) return;
+    const play = $('#v-play').classList.contains('active');
+    if (play && /^[1-4]$/.test(e.key) && S && !S.paused) { e.preventDefault(); answer(+e.key - 1); }
+    else if (e.key === 'Enter') {
+      if (play && !$('#feedback').hidden && $('#cont')) { e.preventDefault(); cont(); }
+      else if ($('#v-breath').classList.contains('active')) { e.preventDefault(); begin(lastZone); }
+    }
+  });
+
+  renderZones();
+})();
