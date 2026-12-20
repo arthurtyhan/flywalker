@@ -14,9 +14,8 @@
     { min: 0.95, t: '首席邏輯師', d: '完美的解碼者！可以去幫同學了。' },
   ];
   const ADA_OK = ['做得好！', '漂亮，繼續！', '系統恢復一格。', '你看懂了！', '節奏很好。'];
-  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。' };
+  const ADA_ZONE = { z1: '亂碼是有規律的，找出進制就能解開。', z2: '圈越大，消去的變數越多，電路就越精簡。' };
   const LOCKED = [
-    { emoji: '🧮', name: '化簡雙關', units: '布林代數・卡諾圖化簡・通用閘', note: '下一步開放' },
     { emoji: '🔊', name: '回聲密室', units: '八大邏輯閘・真值表', note: '即將開放' },
     { emoji: '⚒️', name: '鑄造坊', units: '加法器・比較器・編解碼器・多工器', note: '即將開放' },
     { emoji: '🕰️', name: '時間之塔', units: '正反器・漣波／同步計數器', note: '即將開放' },
@@ -95,8 +94,28 @@
     const q = window.DLQ.nextQuestion(S.zone, level(), S.lastKind);
     S.q = q; S.lastKind = q.kind; S.patience = CFG.patience; S.paused = false;
     $('#q-text').innerHTML = q.prompt;
-    $('#opts').innerHTML = q.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('');
-    document.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(+b.dataset.i)));
+    const opts = $('#opts');
+    if (q.type === 'cells') { // 卡諾圖點選題
+      S.sel = new Set();
+      opts.className = 'opts cells';
+      opts.innerHTML = `${window.DLQ.kmap(q.n, { interactive: true, index: true })}<div class="cells-bar"><span id="sel-n">已選 0 格</span><button class="btn primary" id="confirm">確認 ↵</button></div>`;
+      opts.querySelectorAll('.kc').forEach((b) => {
+        const m = +b.dataset.m;
+        if (q.given === m) { b.classList.add('given'); b.disabled = true; b.insertAdjacentHTML('beforeend', '<b>★</b>'); return; }
+        b.addEventListener('click', () => {
+          if (S.paused) return;
+          S.sel.has(m) ? S.sel.delete(m) : S.sel.add(m);
+          b.classList.toggle('on', S.sel.has(m));
+          b.setAttribute('aria-pressed', S.sel.has(m));
+          $('#sel-n').textContent = `已選 ${S.sel.size} 格`;
+        });
+      });
+      $('#confirm').addEventListener('click', () => answer('cells'));
+    } else {
+      opts.className = 'opts';
+      opts.innerHTML = q.options.map((o, i) => `<button class="opt" data-i="${i}"><kbd>${i + 1}</kbd><span>${o}</span></button>`).join('');
+      opts.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => answer(+b.dataset.i)));
+    }
     $('#feedback').hidden = true;
     hud();
   }
@@ -124,14 +143,32 @@
   function answer(i) {
     if (!S || S.paused) return;
     const q = S.q;
-    const ok = i === q.answer;
+    let ok, yours, right;
+    if (q.type === 'cells') {
+      const want = new Set(q.answerSet);
+      const got = i === 'cells' ? S.sel : new Set();
+      ok = i === 'cells' && got.size === want.size && [...got].every((m) => want.has(m));
+      const list = (set) => [...set].sort((a, b) => a - b).map((m) => `m${m}`).join(', ');
+      yours = i === -1 ? '（逾時未作答）' : got.size ? list(got) : '（未選任何方格）';
+      right = list(want);
+      document.querySelectorAll('.kc').forEach((b) => {
+        const m = +b.dataset.m; b.disabled = true;
+        if (want.has(m)) b.classList.add('right');
+        else if (got.has(m)) b.classList.add('wrong');
+      });
+      const c = $('#confirm'); if (c) c.disabled = true;
+    } else {
+      ok = i === q.answer;
+      yours = i >= 0 ? q.options[i] : '（逾時未作答）';
+      right = q.options[q.answer];
+      document.querySelectorAll('.opt').forEach((b, k) => {
+        b.disabled = true;
+        if (k === q.answer) b.classList.add('right');
+        else if (k === i) b.classList.add('wrong');
+      });
+    }
     S.n++;
     S.bySkill[q.skill].n++;
-    document.querySelectorAll('.opt').forEach((b, k) => {
-      b.disabled = true;
-      if (k === q.answer) b.classList.add('right');
-      else if (k === i) b.classList.add('wrong');
-    });
     if (ok) {
       S.correct++; S.bySkill[q.skill].ok++; S.streak++;
       const gain = (100 + Math.round(Math.max(0, S.patience) * 5)) * (S.streak >= CFG.streakAt ? CFG.streakMul : 1);
@@ -142,12 +179,12 @@
       setTimeout(() => { if (S && S.hearts > 0) nextQ(); }, 650);
     } else {
       S.streak = 0; S.hearts--;
-      S.wrong.push({ prompt: q.prompt, yours: i >= 0 ? q.options[i] : '（逾時未作答）', right: q.options[q.answer], explain: q.explain, skill: q.skill });
+      S.wrong.push({ prompt: q.prompt, yours, right, explain: q.explain, skill: q.skill });
       S.paused = true;
       $('#npc-line').textContent = 'Ada：「先深呼吸3次，並再嘗試。」';
       const fb = $('#feedback');
       fb.className = 'feedback bad';
-      fb.innerHTML = `<b>${i >= 0 ? '❌ 答錯了' : '⌛ 時間到'}</b>　正確答案：${q.options[q.answer]}<div class="ex">${q.explain}</div><button class="btn primary" id="cont">${S.hearts > 0 ? '繼續 ↵' : '看結算 ↵'}</button>`;
+      fb.innerHTML = `<b>${i === -1 ? '⌛ 時間到' : '❌ 答錯了'}</b>　正確答案：<span class="ans">${right}</span><div class="ex">${q.explain}</div><button class="btn primary" id="cont">${S.hearts > 0 ? '繼續 ↵' : '看結算 ↵'}</button>`;
       fb.hidden = false;
       $('#cont').addEventListener('click', cont);
       $('#cont').focus();
@@ -157,6 +194,7 @@
   function cont() {
     if (!S) return;
     if (S.hearts <= 0) return finish('hearts');
+    $('#npc-line').textContent = 'Ada：「調整好呼吸，下一題。」';
     nextQ();
   }
   function flash(text, cls) {
@@ -233,7 +271,8 @@
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea')) return;
     const play = $('#v-play').classList.contains('active');
-    if (play && /^[1-4]$/.test(e.key) && S && !S.paused) { e.preventDefault(); answer(+e.key - 1); }
+    if (play && /^[1-4]$/.test(e.key) && S && !S.paused && S.q.type !== 'cells') { e.preventDefault(); answer(+e.key - 1); }
+    else if (play && e.key === 'Enter' && S && !S.paused && S.q.type === 'cells' && $('#feedback').hidden) { e.preventDefault(); answer('cells'); }
     else if (e.key === 'Enter') {
       if (play && !$('#feedback').hidden && $('#cont')) { e.preventDefault(); cont(); }
       else if ($('#v-breath').classList.contains('active')) { e.preventDefault(); begin(lastZone); }

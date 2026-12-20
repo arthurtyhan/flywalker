@@ -202,7 +202,7 @@ const grp = (s, k = 4) => { const out = []; for (let i = s.length; i > 0; i -= k
     return { ...q, zone: zoneId, skill: pool[i].skill, kind: i };
   }
 
-  const api = { ZONES, nextQuestion, _util: { bin, hex, mc } };
+  const api = { ZONES, nextQuestion, _util: { bin, hex, mc, rnd, pick, shuffle, code, sub } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DLQ = api;
 })(typeof window !== 'undefined' ? window : globalThis);
