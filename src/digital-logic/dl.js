@@ -22,7 +22,7 @@
 
   // ---------- 道具卡 ----------
   const CARDS = {
-    time: { icon: '⏳', name: '時間延長卡', desc: '本區時間 +30 秒' },
+    time: { icon: '⏳', name: '時間延長卡', desc: '本區時間 +20 秒' },
     egg: { icon: '🥚', name: '備用彩蛋卡', desc: '多 1 顆彩蛋（共 4 顆）' },
     shield: { icon: '🛡️', name: '護盾卡', desc: '第一次答錯或逾時不會失去彩蛋' },
     hint: { icon: '🔍', name: '提示卡', desc: '可用 2 次：選擇題刪去 2 個錯誤選項；點選題標出 1 個正確位置' },
@@ -111,7 +111,7 @@
       const id = inv.splice(picked, 1)[0];
       saveCards(inv);
       S.card = id;
-      if (id === 'time') S.time = S.maxTime = CFG.time + 30;
+      if (id === 'time') S.time = S.maxTime = CFG.time + 20;
       if (id === 'egg') S.hearts = S.maxHearts = CFG.hearts + 1;
       if (id === 'shield') S.shield = true;
       if (id === 'hint') S.hints = 2;
