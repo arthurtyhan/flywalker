@@ -13,7 +13,7 @@
   --line: #f1dcc4;
   --radius: 22px;
   --shadow: 0 6px 24px rgba(160, 90, 40, .10);
-  --font: "Nunito", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font: "Nunito", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
