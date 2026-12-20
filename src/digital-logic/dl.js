@@ -5,7 +5,7 @@
   const Z = window.DLQ.ZONES;
 
   // ---------- 設定 ----------
-  const CFG = { time: 90, hearts: 3, patience: 30, streakAt: 3, streakMul: 1.5, minForTop: 8 };
+  const CFG = { time: 120, hearts: 3, patience: 30, streakAt: 3, streakMul: 1.5, minForTop: 8 };
   const TITLES = [ // 依正確率與題數給稱號
     { min: 0, t: '見習學徒', d: '剛踏進圖書館，先回頭複習講義，再來挑戰！' },
     { min: 0.5, t: '圖書館助理', d: '基本觀念有了，錯題卡看一遍會更穩。' },
