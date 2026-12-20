@@ -13,7 +13,7 @@ export async function onRequestGet({ request, env }) {
   if (student) { where.push('(student_id LIKE ? OR name LIKE ?)'); args.push(`%${student.toUpperCase()}%`, `%${student}%`); }
   if (!Number.isNaN(from)) { where.push('created_at >= ?'); args.push(from); }
   if (!Number.isNaN(to)) { where.push('created_at < ?'); args.push(to + 86400000); }
-  const sql = `SELECT id, created_at, student_id, name, grp, zone, score, n, correct, pass, title, card, reason, play_s, by_skill, consent
+  const sql = `SELECT id, created_at, student_id, name, grp, zone, score, n, correct, pass, title, card, reason, play_s, by_skill
                FROM results ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY created_at DESC LIMIT 5000`;
   const { results } = await env.DB.prepare(sql).bind(...args).all();
   return json({ rows: results });

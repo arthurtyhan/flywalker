@@ -168,8 +168,6 @@ button.sg:focus-visible { outline: 3px solid var(--coral-dark); outline-offset: 
 .up-fields label { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .up-fields input { font: inherit; border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; width: 9em; }
 .up-fields input:focus { outline: none; border-color: var(--sun); }
-.consent { display: flex; gap: 8px; align-items: flex-start; font-size: .92rem; color: var(--muted); }
-.consent input { margin-top: .35em; width: 1.1em; height: 1.1em; flex: none; }
 .up-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
 #up-msg { font-weight: 700; color: var(--coral-dark); }
 

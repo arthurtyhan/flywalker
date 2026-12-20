@@ -387,7 +387,6 @@
         <label>姓名 <input id="up-name" autocomplete="name" maxlength="20" value="${esc(me.name || '')}" required></label>
         <label>組別 <input id="up-grp" maxlength="10" value="${esc(me.grp || '')}"></label>
       </div>
-      <label class="consent"><input type="checkbox" id="up-consent"><span>我同意這一局的成績在<b>去除姓名與學號</b>後，作為韓端勇老師教學實踐研究的分析資料。（不勾選不影響成績，也可以照常上傳）</span></label>
       <div class="up-bar"><button class="btn primary" id="up-btn" type="submit">上傳成績</button><span id="up-msg" role="status" aria-live="polite"></span></div>
       <p class="hint small">每一局只能上傳一次；同一台裝置下次會自動帶入學號與姓名。</p>
     </form>`;
@@ -402,7 +401,7 @@
     saveMe({ sid, name, grp });
     btn.disabled = true; msg.textContent = '上傳中…';
     const body = { run_id: r.run, zone: r.zone, student_id: sid, name, grp, score: r.score, n: r.n, correct: r.correct,
-      reason: r.reason, card: r.card, play_s: r.playS, by_skill: r.bySkill, consent: $('#up-consent').checked };
+      reason: r.reason, card: r.card, play_s: r.playS, by_skill: r.bySkill };
     try {
       const res = await fetch('/api/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
       const d = await res.json().catch(() => ({}));

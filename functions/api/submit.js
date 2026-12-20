@@ -15,9 +15,9 @@ export async function onRequestPost({ request, env }) {
   const r = v.row;
   const res = await env.DB.batch([
     env.DB.prepare('UPDATE runs SET used = 1 WHERE run_id = ? AND used = 0').bind(runId),
-    env.DB.prepare(`INSERT INTO results (created_at, run_id, student_id, name, grp, zone, score, n, correct, pass, title, card, reason, play_s, by_skill, consent)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .bind(now, runId, r.student_id, r.name, r.grp, r.zone, r.score, r.n, r.correct, r.pass, r.title, r.card, r.reason, r.play_s, r.by_skill, r.consent),
+    env.DB.prepare(`INSERT INTO results (created_at, run_id, student_id, name, grp, zone, score, n, correct, pass, title, card, reason, play_s, by_skill)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(now, runId, r.student_id, r.name, r.grp, r.zone, r.score, r.n, r.correct, r.pass, r.title, r.card, r.reason, r.play_s, r.by_skill),
   ]);
   return json({ id: res[1].meta.last_row_id, created_at: now, title: r.title, pass: r.pass });
 }

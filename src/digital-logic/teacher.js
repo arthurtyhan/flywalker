@@ -49,8 +49,8 @@
         const b = s.best[z];
         return `<td class="num best">${b ? `${b.score} ${b.pass ? '<span class="pass">✓</span>' : ''}<br><small>${Math.round(b.rate * 100)}%</small>` : '—'}</td>`;
       }).join('')}<td>${tw(s.last)}</td></tr>`).join('')}</tbody></table>` : '<p class="hint">目前沒有資料。</p>';
-    $('#tab-rows').innerHTML = rows.length ? `<table class="t"><thead><tr><th>#</th><th>上傳時間</th><th>組別</th><th>學號</th><th>姓名</th><th>區域</th><th>得分</th><th>答對／作答</th><th>正確率</th><th>過關</th><th>稱號</th><th>道具卡</th><th>結束</th><th>同意研究</th><th></th></tr></thead><tbody>${
-      rows.map((r) => `<tr><td class="num">${r.id}</td><td>${tw(r.created_at)}</td><td>${esc(r.grp)}</td><td>${esc(r.student_id)}</td><td>${esc(r.name)}</td><td>${ZONES[r.zone] || esc(r.zone)}</td><td class="num">${r.score}</td><td class="num">${r.correct} / ${r.n}</td><td class="num">${Math.round((r.correct / r.n) * 100)}%</td><td>${r.pass ? '<span class="pass">✓</span>' : ''}</td><td>${esc(r.title)}</td><td>${r.card ? CARDS[r.card] || esc(r.card) : ''}</td><td>${r.reason === 'time' ? '時間到' : '彩蛋用完'}</td><td>${r.consent ? '是' : ''}</td><td><button class="del" data-id="${r.id}" title="刪除這筆（例如測試資料）">🗑</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">目前沒有資料。</p>';
+    $('#tab-rows').innerHTML = rows.length ? `<table class="t"><thead><tr><th>#</th><th>上傳時間</th><th>組別</th><th>學號</th><th>姓名</th><th>區域</th><th>得分</th><th>答對／作答</th><th>正確率</th><th>過關</th><th>稱號</th><th>道具卡</th><th>結束</th><th></th></tr></thead><tbody>${
+      rows.map((r) => `<tr><td class="num">${r.id}</td><td>${tw(r.created_at)}</td><td>${esc(r.grp)}</td><td>${esc(r.student_id)}</td><td>${esc(r.name)}</td><td>${ZONES[r.zone] || esc(r.zone)}</td><td class="num">${r.score}</td><td class="num">${r.correct} / ${r.n}</td><td class="num">${Math.round((r.correct / r.n) * 100)}%</td><td>${r.pass ? '<span class="pass">✓</span>' : ''}</td><td>${esc(r.title)}</td><td>${r.card ? CARDS[r.card] || esc(r.card) : ''}</td><td>${r.reason === 'time' ? '時間到' : '彩蛋用完'}</td><td><button class="del" data-id="${r.id}" title="刪除這筆（例如測試資料）">🗑</button></td></tr>`).join('')}</tbody></table>` : '<p class="hint">目前沒有資料。</p>';
     document.querySelectorAll('.del').forEach((b) => b.addEventListener('click', async () => {
       if (!confirm(`確定要刪除第 #${b.dataset.id} 筆成績嗎？刪除後無法復原。`)) return;
       const res = await api(`/api/teacher/results?id=${b.dataset.id}`, { method: 'DELETE' });
@@ -58,11 +58,11 @@
     }));
   }
 
-  async function download(type) {
-    const res = await api(`/api/teacher/export?type=${type}`);
+  async function download() {
+    const res = await api('/api/teacher/export');
     if (!res.ok) { const d = await res.json().catch(() => ({})); alert(d.error || '下載失敗'); return; }
     const blob = await res.blob();
-    const name = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || `dl-${type}.csv`;
+    const name = (res.headers.get('content-disposition') || '').match(/filename="([^"]+)"/)?.[1] || 'dl-scores.csv';
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -83,8 +83,7 @@
   });
   $('#reload').addEventListener('click', () => load().catch(() => {}));
   $('#logout').addEventListener('click', () => logout());
-  $('#dl-all').addEventListener('click', () => download('all').catch(() => {}));
-  $('#dl-research').addEventListener('click', () => download('research').catch(() => {}));
+  $('#dl-all').addEventListener('click', () => download().catch(() => {}));
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
     document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
     $('#tab-students').hidden = t.dataset.tab !== 'students';
