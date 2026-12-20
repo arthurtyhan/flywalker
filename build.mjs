@@ -41,8 +41,10 @@ function layout(lang, page, title, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title ? `${title}｜${name}` : `${name}｜${tx(S.profile.title, lang)}`)}</title>
 <meta name="description" content="${esc(tx(S.profile.tagline, lang))}">
-<link rel="alternate" hreflang="zh-Hant" href="${lang === 'zh' ? href(page) : other}">
-<link rel="alternate" hreflang="en" href="${lang === 'en' ? href(page) : other}">
+<link rel="canonical" href="${absUrl(lang, page)}">
+<link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', page)}">
+<link rel="alternate" hreflang="en" href="${absUrl('en', page)}">
+<link rel="alternate" hreflang="x-default" href="${absUrl('zh', page)}">
 <link rel="icon" href="${base}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap"></noscript>
@@ -192,6 +194,8 @@ ${section('pro', zh ? '專業服務 🌏' : 'Professional Service 🌏', `<div c
 // ---------------- 輸出 ----------------
 const builders = { index: home, about, research, teaching, lab: labPage, service };
 fs.mkdirSync(OUT, { recursive: true });
+const SITE_URL = 'https://flywalker.pages.dev'; // 網站正式網址（換網域時改這裡）
+function absUrl(lang, page) { return `${SITE_URL}/${lang === 'en' ? 'en/' : ''}${page === 'index' ? '' : page}`; }
 for (const f of fs.readdirSync(OUT)) fs.rmSync(path.join(OUT, f), { recursive: true, force: true });
 fs.cpSync('src', OUT, { recursive: true });
 for (const lang of ['zh', 'en']) {
@@ -204,4 +208,6 @@ for (const lang of ['zh', 'en']) {
     fs.writeFileSync(path.join(dir, p === 'index' ? 'index.html' : `${p}.html`), html);
   }
 }
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${['zh', 'en'].flatMap((l) => PAGES.map((p) => `  <url><loc>${absUrl(l, p)}</loc><xhtml:link rel="alternate" hreflang="zh-Hant" href="${absUrl('zh', p)}"/><xhtml:link rel="alternate" hreflang="en" href="${absUrl('en', p)}"/></url>`)).join('\n')}\n</urlset>\n`);
 console.log('Built →', path.resolve(OUT));
