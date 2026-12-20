@@ -119,23 +119,8 @@
       return {
         prompt: `正緣觸發 <b>T 型正反器</b>，Q 初值為 ${q0}。連續 4 個正緣時 T 依序為 ${arrow(T)}，每個正緣之後的 Q 依序為？`,
         ...mc(arrow(out), [arrow(T), arrow(out.map((x) => 1 - x)), arrow(T.map((x) => 1 - x))], () => arrow([...Array(n)].map(() => rnd(0, 1)))),
-        explain: `T 型正反器：T = 0 <b>保持</b>、T = 1 <b>反轉</b>（${Qn1} = T ⊕ ${Qn}）。由 Q = ${q0} 開始：${T.map((t, i) => `T=${t} → ${out[i]}`).join('、')}。<br>💡 J-K 正反器的 J、K 接在一起就成了 T 型正反器。`,
+        explain: `T 型正反器：T = 0 <b>保持</b>、T = 1 <b>反轉</b>。由 Q = ${q0} 開始：${T.map((t, i) => `T=${t} → ${out[i]}`).join('、')}。<br>💡 J-K 正反器的 J、K 接在一起就成了 T 型正反器。`,
         _in: { k: 'tseq', q0, T },
-      };
-    } },
-    // 8. 特性方程式
-    { skill: 'char', minLv: 1, gen() {
-      const EQ = {
-        D: `${Qn1} = D`, T: `${Qn1} = T ⊕ ${Qn}`,
-        JK: `${Qn1} = J${ov(Qn)} + ${ov('K')}${Qn}`, SR: `${Qn1} = S + ${ov('R')}${Qn}（SR = 0）`,
-      };
-      const t = pick(Object.keys(EQ));
-      const name = { D: 'D 型', T: 'T 型', JK: 'J-K', SR: 'S-R' }[t];
-      return {
-        prompt: `<b>${name}正反器</b>的特性方程式是？`,
-        ...mc(EQ[t], Object.keys(EQ).filter((k) => k !== t).map((k) => EQ[k]), () => '—'),
-        explain: `四種正反器的特性方程式：<br>D：${EQ.D}<br>T：${EQ.T}（T = 1 反轉）<br>J-K：${EQ.JK}<br>S-R：${EQ.SR}`,
-        _in: { k: 'eq', t },
       };
     } },
     // 9. 觀念題：觸發方式、時序參數、正反器轉換
@@ -301,7 +286,7 @@
   DLQ.ZONES.mem = {
     id: 'mem', name: '記憶之殿', place: '序向邏輯密殿', emoji: '💾',
     units: 'S-R 栓・D／J-K／T 正反器・預設與清除・時序參數',
-    skills: { latch: 'S-R 栓與正反器', dff: 'D 型正反器', jk: 'J-K 與 T 型正反器', char: '特性方程式與時序' },
+    skills: { latch: 'S-R 栓與正反器', dff: 'D 型正反器', jk: 'J-K 與 T 型正反器', char: '觸發方式與時序參數' },
     tips: [
       `<b>S-R</b>：S 設定、R 重置、都 0 保持、<b>都 1 不允許</b>；<b>J-K</b> 把「都 1」改成<b>反轉</b>；J、K 接在一起就是 <b>T 型</b>（T = 1 反轉）。`,
       `<b>D 型正反器</b>：觸發邊緣時 ${Qn1} = D；<b>邊緣觸發</b>只在 ↑（正緣）或 ↓（負緣）的瞬間改變，準位控制則整段期間都會變。`,
