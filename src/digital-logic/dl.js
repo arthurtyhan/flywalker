@@ -370,6 +370,12 @@
   }
 
   // ---------- 成績上傳 ----------
+  // 本學期修課學生學號（每學期更新這裡，lib/dl-api.js 也要同步修改）
+  const ROSTER_RANGES = [
+    [1141080003, 1141080017],
+    [1151080001, 1151080025],
+  ];
+  const inRoster = (sid) => /^\d{10}$/.test(sid) && ROSTER_RANGES.some(([a, b]) => +sid >= a && +sid <= b);
   function loadMe() { try { return JSON.parse(localStorage.getItem('dl-me') || '{}'); } catch { return {}; } }
   function saveMe(me) { try { localStorage.setItem('dl-me', JSON.stringify(me)); } catch { /* 略過 */ } }
 
@@ -383,7 +389,7 @@
     box.innerHTML = `<form class="upload" id="up-form" novalidate>
       <b>☁️ 上傳這一局的成績給老師</b>
       <div class="up-fields">
-        <label>學號 <input id="up-id" inputmode="text" autocomplete="off" maxlength="12" value="${esc(me.sid || '')}" required></label>
+        <label>學號 <input id="up-id" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="10 位數字" value="${esc(me.sid || '')}" required></label>
         <label>姓名 <input id="up-name" autocomplete="name" maxlength="20" value="${esc(me.name || '')}" required></label>
         <label>組別 <input id="up-grp" maxlength="10" value="${esc(me.grp || '')}"></label>
       </div>
@@ -395,8 +401,9 @@
 
   async function upload() {
     const r = S.result, msg = $('#up-msg'), btn = $('#up-btn');
-    const sid = $('#up-id').value.trim().toUpperCase(), name = $('#up-name').value.trim(), grp = $('#up-grp').value.trim();
-    if (!/^[A-Z0-9]{4,12}$/.test(sid)) { msg.textContent = '⚠ 學號請填 4～12 個英數字'; $('#up-id').focus(); return; }
+    const sid = $('#up-id').value.replace(/\s/g, ''), name = $('#up-name').value.trim(), grp = $('#up-grp').value.trim();
+    if (!/^\d{10}$/.test(sid)) { msg.textContent = '⚠ 學號請填 10 位數字'; $('#up-id').focus(); return; }
+    if (!inRoster(sid)) { msg.textContent = '⚠ 這個學號不在本學期的修課名單中，請確認後再輸入'; $('#up-id').focus(); return; }
     if (!name) { msg.textContent = '⚠ 請填寫姓名'; $('#up-name').focus(); return; }
     saveMe({ sid, name, grp });
     btn.disabled = true; msg.textContent = '上傳中…';
