@@ -5,7 +5,7 @@
   const Z = window.DLQ.ZONES;
 
   // ---------- 設定 ----------
-  const CFG = { time: 90, hearts: 3, patience: 20, streakAt: 3, streakMul: 1.5 };
+  const CFG = { time: 90, hearts: 3, patience: 30, streakAt: 3, streakMul: 1.5, minForTop: 8 };
   const TITLES = [ // 依正確率與題數給稱號
     { min: 0, t: '見習學徒', d: '剛踏進圖書館，先回頭複習講義，再來挑戰！' },
     { min: 0.5, t: '圖書館助理', d: '基本觀念有了，錯題卡看一遍會更穩。' },
@@ -172,7 +172,7 @@
     const z = Z[S.zone];
     const rate = S.n ? S.correct / S.n : 0;
     // 至少答 8 題才能拿高階稱號，避免只答 1 題就 100%
-    const effRate = S.n >= 8 ? rate : Math.min(rate, 0.69);
+    const effRate = S.n >= CFG.minForTop ? rate : Math.min(rate, 0.69);
     const title = TITLES.filter((t) => effRate >= t.min).pop();
     S.result = { zone: S.zone, zoneName: z.name, reason, score: Math.round(S.score), n: S.n, correct: S.correct,
       rate, title: title.t, titleDesc: title.d, bySkill: S.bySkill, wrong: S.wrong, at: new Date() };

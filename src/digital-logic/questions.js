@@ -106,7 +106,7 @@ const grp = (s, k = 4) => { const out = []; for (let i = s.length; i > 0; i -= k
       const d1 = Math.floor(n / 10), d0 = n % 10;
       const bcd = `${bin(d1, 4)} ${bin(d0, 4)}`;
       return {
-        prompt: `把十進位 ${sub(n, 10)} 編成 <b>8421 BCD 碼</b>：`,
+        prompt: `把十進位 ${sub(n, 10)} 編成 <b>BCD 碼</b>：`,
         ...mc(bcd, [grp(bin(n, 8)), `${bin(d0, 4)} ${bin(d1, 4)}`, `${bin(d1, 4)} ${bin(d0 ^ 1, 4)}`], () => `${bin(rnd(0, 9), 4)} ${bin(rnd(0, 9), 4)}`),
         explain: `<b>BCD 是「每一個十進位數字」各用 4 位元表示：</b>${d1} → ${code(bin(d1, 4))}，${d0} → ${code(bin(d0, 4))}<br>答案 ${code(bcd)}。<br>⚠ 常見錯誤：把整個 ${n} 直接換成二進位 ${code(grp(bin(n, 8)))}，那是純二進位，不是 BCD。`,
       };
@@ -135,50 +135,51 @@ const grp = (s, k = 4) => { const out = []; for (let i = s.length; i > 0; i -= k
         explain: `<b>逐位相加、逢 2 進 1：</b>0+0=0、0+1=1、1+1=10（寫 0 進 1）、1+1+1=11（寫 1 進 1）<br>十進位驗算：${a} + ${b} = ${s} → ${code(grp(bin(s, w)))}<br>⚠ 若忘了進位，會得到 ${code(grp(bin(a ^ b, w)))}（那是 XOR 的結果）。`,
       };
     } },
-    // 8. 1 的補數 / 2 的補數
-    { skill: 'comp', minLv: 1, gen() {
-      const n = rnd(1, 254);
-      const b = bin(n, 8);
-      const one = bin(~n & 255, 8), two = bin((~n + 1) & 255, 8);
+    // 8. 1 的補數 / 2 的補數（位數精簡：4～6 位元，限時內可心算）
+    { skill: 'comp', minLv: 1, gen(lv) {
+      const w = lv >= 3 ? 6 : 4;
+      const max = 2 ** w - 1;
+      const n = rnd(1, max - 1);
+      const b = bin(n, w);
+      const one = bin(~n & max, w), two = bin((~n + 1) & max, w);
       if (Math.random() < 0.5) {
         return {
-          prompt: `求 ${code(grp(b))} 的 <b>1 的補數</b>：`,
-          ...mc(grp(one), [grp(two), grp(b), grp(b.split('').reverse().join(''))], () => grp(bin(rnd(0, 255), 8))),
-          explain: `<b>1 的補數：每個位元 0↔1 互換。</b><br>${code(grp(b))} → ${code(grp(one))}<br>⚠ 不要再加 1，加 1 是 2 的補數。`,
+          prompt: `求 ${code(b)} 的 <b>1 的補數</b>：`,
+          ...mc(one, [two, b, b.split('').reverse().join('')], () => bin(rnd(0, max), w)),
+          explain: `<b>1 的補數：每個位元 0↔1 互換。</b><br>${code(b)} → ${code(one)}<br>⚠ 不要再加 1，加 1 是 2 的補數。`,
         };
       }
       return {
-        prompt: `求 ${code(grp(b))} 的 <b>2 的補數</b>：`,
-        ...mc(grp(two), [grp(one), grp(b), grp(bin((~n - 1) & 255, 8))], () => grp(bin(rnd(0, 255), 8))),
-        explain: `<b>2 的補數 = 1 的補數 + 1。</b><br>① 反相：${code(grp(one))}<br>② 加 1：${code(grp(two))}<br>💡 快速法：由右往左，保留到第一個 1（含），左邊其餘全部反相。`,
+        prompt: `求 ${code(b)} 的 <b>2 的補數</b>：`,
+        ...mc(two, [one, b, bin((~n - 1) & max, w)], () => bin(rnd(0, max), w)),
+        explain: `<b>2 的補數 = 1 的補數 + 1。</b><br>① 反相：${code(one)}<br>② 加 1：${code(two)}<br>💡 快速法：由右往左，保留到第一個 1（含），左邊其餘全部反相。`,
       };
     } },
-    // 9. 有號數（2 的補數）解讀
-    { skill: 'comp', minLv: 2, gen() {
-      const v = -rnd(2, 120);
-      const b = bin(v & 255, 8);
-      const unsigned = v & 255;
+    // 9. 有號數（2 的補數）解讀（4～6 位元）
+    { skill: 'comp', minLv: 2, gen(lv) {
+      const w = lv >= 3 ? 6 : 4;
+      const max = 2 ** w - 1;
+      const v = -rnd(2, 2 ** (w - 1) - 1);
+      const b = bin(v & max, w);
+      const unsigned = v & max;
       const signMag = -(parseInt(b.slice(1), 2));
       return {
-        prompt: `8 位元 <b>2 的補數</b>有號數 ${code(grp(b))} 代表十進位多少？`,
-        ...mc(v, [unsigned, signMag, v + 1, -v], () => -rnd(2, 127)),
-        explain: `<b>最高位元是 1 → 負數。</b>再取一次 2 的補數得到大小：<br>${code(grp(b))} → 反相 ${code(grp(bin(~(v & 255) & 255, 8)))} → +1 = ${code(grp(bin(-v, 8)))} = ${-v}<br>所以答案是 <b>${v}</b>。<br>⚠ 當成無號數會讀成 ${unsigned}；當成「符號-大小」會讀成 ${signMag}。`,
+        prompt: `${w} 位元 <b>2 的補數</b>有號數 ${code(b)} 代表十進位多少？`,
+        ...mc(v, [unsigned, signMag, v + 1, -v], () => -rnd(1, 2 ** (w - 1))),
+        explain: `<b>最高位元是 1 → 負數。</b>再取一次 2 的補數得到大小：<br>${code(b)} → 反相 ${code(bin(~(v & max) & max, w))} → +1 = ${code(bin(-v, w))} = ${-v}<br>所以答案是 <b>${v}</b>。<br>⚠ 當成無號數會讀成 ${unsigned}；當成「符號-大小」會讀成 ${signMag}。`,
       };
     } },
-    // 10. 用 2 的補數做減法
-    { skill: 'comp', minLv: 2, gen(lv) {
-      const w = lv >= 3 ? 8 : 4;
-      const max = 2 ** w - 1;
-      let a = rnd(2, max), b = rnd(1, max);
-      if (w === 4) { a = rnd(5, 15); b = rnd(1, a - 1); }
-      if (w === 8) { a = rnd(60, 255); b = rnd(10, a - 1); }
+    // 10. 用 2 的補數做減法（固定 4 位元）
+    { skill: 'comp', minLv: 2, gen() {
+      const w = 4, max = 15;
+      const a = rnd(5, 15), b = rnd(1, a - 1);
       const twoB = (~b + 1) & max;
       const sum = a + twoB;
       const res = sum & max;
       return {
         prompt: `用 2 的補數計算 ${code(bin(a, w))} − ${code(bin(b, w))}（${w} 位元）：`,
-        ...mc(grp(bin(res, w)), [grp(bin((a + (~b & max)) & max, w)), grp(bin(sum, w + 1)), grp(bin(res ^ 1, w))], () => grp(bin(rnd(0, max), w))),
-        explain: `<b>A − B = A + (B 的 2 的補數)，捨去最高位的進位。</b><br>① B 的 2 的補數：${code(bin(b, w))} → ${code(bin(twoB, w))}<br>② 相加：${code(bin(a, w))} + ${code(bin(twoB, w))} = ${code(bin(sum, w + 1))}<br>③ 捨去進位 → ${code(grp(bin(res, w)))}（十進位驗算：${a} − ${b} = ${a - b}）`,
+        ...mc(bin(res, w), [bin((a + (~b & max)) & max, w), bin(sum, w + 1), bin(res ^ 1, w)], () => bin(rnd(0, max), w)),
+        explain: `<b>A − B = A + (B 的 2 的補數)，捨去最高位的進位。</b><br>① B 的 2 的補數：${code(bin(b, w))} → ${code(bin(twoB, w))}<br>② 相加：${code(bin(a, w))} + ${code(bin(twoB, w))} = ${code(bin(sum, w + 1))}<br>③ 捨去進位 → ${code(bin(res, w))}（十進位驗算：${a} − ${b} = ${a - b}）`,
       };
     } },
   ];
