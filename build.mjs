@@ -87,7 +87,7 @@ function home(lang) {
   const journals = S.publications.filter((p) => p.type === 'journal').length;
   const tpr = S.projects.filter((p) => p.kind === 'tpr').length;
   const stats = [
-    [journals, zh ? '篇 SCIE／ESCI 期刊論文' : 'SCIE/ESCI journal papers'],
+    [journals, zh ? '篇 SCI／SCIE 期刊論文' : 'SCI/SCIE journal papers'],
     [tpr, zh ? '件教育部教學實踐研究計畫' : 'MOE teaching-practice projects'],
     [S.patents.length, zh ? '項專利' : 'patents'],
     [S.studentAwards.length, zh ? '場指導學生競賽獲獎' : 'student competition wins'],
